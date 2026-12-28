@@ -1,0 +1,699 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[margin=24mm,top=23mm,bottom=22mm,headheight=15pt,headsep=6mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,xcolor,fancyhdr,booktabs,microtype,graphicx,hyperref,titlesec}
+\definecolor{navy}{HTML}{183652}
+\definecolor{teal}{HTML}{006964}
+\definecolor{tint}{HTML}{EDF7F5}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal}
+\titleformat*{\section}{\sffamily\Large\bfseries\color{navy}}
+\titleformat*{\subsection}{\sffamily\large\bfseries\color{teal}}
+\pdfstringdefDisableCommands{\def\quad{ }\def\qquad{ }\def\boldmath{}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{navy}\runtitle}
+\fancyhead[R]{\small\sffamily\color{teal}28 December 2026}
+\fancyfoot[L]{\small\color{teal}\sffamily Lean 4.37.0\quad $\cdot$\quad Terra Mathematica}
+\fancyfoot[R]{\small\sffamily\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\linespread{1.09}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}
+\setcounter{tocdepth}{2}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\panel}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\newcommand{\titlepagehead}[2]{\pdfbookmark[1]{Part I. The two integral limits}{opening}{\sffamily\color{teal}\bfseries #1\par}\vspace{2mm}{\sffamily\color{navy}\fontsize{24}{28}\selectfont\bfseries #2\par}\medskip}
+
+\newcommand{\ft}[1]{{\ttfamily\small\detokenize{#1}}}
+\newcommand{\lead}[1]{\textbf{\color{teal}#1}\enspace}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\1}{{\bf1}}
+\newcommand{\runtitle}{COLLATZ\quad / \quad CAPPED INVERSE TREES}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\U}{\mathbb Z_3^\times}
+\newcommand{\ce}{c_*}
+\newcommand{\de}{\Delta_y}
+\newcommand{\law}{\mathcal L}
+\newcommand{\src}[1]{\vfill\par{\small\color{teal}\sffamily\raggedright In the source\quad #1\par}}
+\usepackage{bookmark}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\title{A ratio limit for capped Collatz trees}
+\author{Terra Mathematica}
+\date{28 December 2026}
+\hypersetup{pdftitle={A ratio limit for capped Collatz trees},
+ pdfauthor={Terra Mathematica},
+ pdfsubject={Proof sketch and Lean formalization for Haar-random 3-adic roots},
+ pdfkeywords={Collatz, inverse trees, ratio limit, Syracuse law, Lean 4}}
+\begin{document}
+% Opening pages. See PROOF.md for the mathematical outline in Markdown.
+\pdfbookmark[1]{Overview}{cover}
+\thispagestyle{empty}
+{\sffamily\color{teal}\bfseries NUMBER THEORY\quad / \quad FORMAL PROOF
+\hfill 28 December 2026\par}
+{\color{navy}\rule{\linewidth}{0.6pt}}\par
+\vspace{5mm}
+{\sffamily\bfseries\color{navy}\fontsize{28}{32}\selectfont
+A ratio limit for capped\\Collatz trees\par}
+\vspace{2mm}
+{\sffamily\large\color{teal}Terra Mathematica\par}
+\vspace{3mm}
+If we run the Collatz map backwards from an integer, how many predecessors
+can we reach before crossing a ceiling? The answer depends strongly on the
+target. Even the existence of the first odd predecessor depends on its
+residue modulo three.
+
+We study a model that keeps the exact congruence tests and measures height
+by the multiplicative part of the inverse map. The starting height $y$ is a
+fraction of the ceiling. The root $z$ is sampled from Haar probability on the $3$-adic integers. We compare
+the number $M(y,z)$ of vertices kept by the cap with the weight $R_y(z)$
+of the paths that first cross it.
+
+\panel{\lead{Main result.} As $y\downarrow0$, for almost every root $z$ not divisible by three,
+\[
+   \frac{yM(y,z)}{R_y(z)}\ \longrightarrow\ c_*,
+   \qquad c_*\simeq 4.12248559707926 .
+\]
+The two quantities $yM(y,z)$ and $R_y(z)$ each retain a random factor
+depending on $z$. It cancels in their ratio. The same exceptional set
+works for every way of tending to zero.}
+
+The Lean proof also establishes both integral limits in the ratio-limit
+conjecture and controls the largest error over all sufficiently small scales.
+The decimal approximation comes from a separate computation. 
+
+
+\smallskip
+{\sffamily\bfseries\color{navy}Reading the proof}\par
+\begingroup\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}
+\hyperref[int:integer]{From integer predecessors to the random tree} & \pageref{int:integer}--\pageref{int:exit}\\
+\hyperref[int:sketch]{Proof sketch and the two integral limits} & \pageref{int:sketch}--\pageref{pg:1}\\
+\hyperref[pg:2]{The scalar limit, the exit law and the Fourier estimate} & \pageref{pg:2}--\pageref{pg:8}\\
+\hyperref[pg:9]{How to audit the formal statements} & \pageref{pg:9}\\
+\hyperref[pg:10]{Almost-sure convergence and maximal estimates} & \pageref{pg:10}--\pageref{pg:15}\\
+\hyperref[bibliography]{References and source credits} & \pageref{bibliography}
+\end{tabular*}
+\endgroup
+
+\vfill
+{\small\color{navy}\lead{Acknowledgement.} Terra Mathematica made extensive use of
+OpenAI's ChatGPT 6.3 in developing the arguments, writing and debugging the
+Lean proofs, checking computations and preparing this text. The Lean kernel
+checks formal proofs for the stated definitions. \par}
+\clearpage
+
+\section*{From integer orbits to a capped tree}
+\phantomsection\label{int:integer}\addcontentsline{toc}{section}{From integer orbits to a capped tree}
+The Collatz conjecture asks whether every positive integer eventually reaches
+$1$ under the rule of halving an even integer and sending an odd integer
+$n$ to $3n+1$ \cite{Lagarias1985}. An odd step always gives an even result.
+Performing the next division immediately gives the shortcut map
+\[
+  C(n)=
+  \begin{cases}
+  n/2,& n\ \text{even},\\
+  (3n+1)/2,& n\ \text{odd}.
+  \end{cases}
+\]
+This leaves the question of reaching $1$ unchanged. It changes which
+intermediate values count towards a ceiling. We use the shortcut convention.
+
+\lead{Reverse the question.} The conjecture says equivalently that the union
+of the inverse generations of $1$ contains every positive integer. From a
+target $v$, the possible predecessors are $2v$ and, if $v\equiv2\bmod3$,
+$(2v-1)/3$. Applegate and Lagarias studied the growth of these inverse trees
+\cite{ApplegateLagarias1995}. For a related counting question, Krasikov and
+Lagarias proved that at least $X^{0.84}$ positive integers up to $X$ reach $1$
+for all sufficiently large $X$ \cite{KrasikovLagarias2003}.
+
+\lead{Impose a ceiling.} Now require every state on the path to be at most
+$X$. Write $y=v/X$. An even inverse edge doubles the scaled value. An odd
+one sends a scaled value $s$ to $2s/3-1/(3X)$. The capped model
+\cite{Weaver215,Wren241} keeps just $2s/3$ for the height, while retaining
+the exact arithmetic test in a separate coordinate.
+
+\panel{\lead{Where the two trees differ.} Take $v=5$ and $X=6$. The inverse
+path first uses the odd branch, then the even branch.
+\[
+\begin{array}{lccc}
+ \text{Integer label} & 5 & 3 & 6\\
+ \text{Integer divided by }X & 5/6 & 1/2 & 1\\
+ \text{Model height} & 5/6 & 5/9 & 10/9
+\end{array}
+\]
+The integer path fits under the cap, including equality. The model
+discards its last vertex.}
+
+For a fixed number of steps the omitted correction is $O(1/X)$, with a
+constant depending on the depth. Doublings can amplify it. This observation
+alone gives no uniform comparison over paths of growing length. The
+theorem below concerns the model.
+
+\lead{Why study this model?} An integer $w\le X$ with $C(w)>X$ is a sink
+in the graph cut off at $X$. For a uniformly sampled sink, the limiting
+tree shape as $X\to\infty$ is described in \cite[Theorem 1]{Weaver215}
+by this model with a uniform height in $[2/3,1]$ and an independent
+Haar root. Here we ask a different question within that family of trees.
+How does the tree grow as the starting height approaches zero?
+\clearpage
+
+\section*{What is random, and what exits?}
+\phantomsection\label{int:exit}\addcontentsline{toc}{section}{What is random, and what exits?}
+A $3$-adic integer $z$ specifies compatible residues modulo $3,9,27,\ldots$.
+Haar probability $m_3$ gives each class modulo $3^n$ probability $3^{-n}$.
+Equivalently, choose the ternary digits independently and uniformly,
+starting with the units digit. Choose $z$ \emph{once}. Every branch then
+uses this same root. There is no independent sampling of children.
+
+\lead{The tree.} From $(y,z)$, $0<y\le1$, use the following inverse edges
+at each vertex $(Y,x)$.
+\[
+ \begin{array}{lll}
+ \text{even}&(Y,x)\mapsto(2Y,2x)&\text{always legal},\\[2pt]
+ \text{odd}&(Y,x)\mapsto(2Y/3,(2x-1)/3)&\text{if }2x\equiv1\bmod3 .
+ \end{array}
+\]
+Keep a vertex if its whole path has height at most $1$. Count the root
+and all retained paths, with multiplicity, to get $M(y,z)$.
+
+\lead{The exit law.} To assign weights, take an auxiliary sequence of fair
+even and odd choices. Group them into gaps, each ending at the next odd
+choice. A gap of length $e$ has probability $2^{-e}$. Stop at the first gap
+whose even steps would cross the ceiling. Include its final odd choice
+when computing the residue, even though the gap is rejected.
+
+A stopped word with $n$ gaps and $D$ edges has probability $2^{-D}$. Its
+legality fixes one class modulo $3^n$ (page~\pageref{pg:2}). Spread that
+probability uniformly over the class. Summing these contributions gives
+a density $R_y$ relative to $m_3$. Thus a legal stopped word contributes
+$3^n2^{-D}$ at the given root. The integral of $R_y$ is one,
+although $R_y(z)$ can exceed one at a particular root.
+
+\panel{\lead{Example continued.} Set $y=5/6$ and $z\equiv5\bmod9$. The
+only retained vertices are the root and its odd child. The latter is
+divisible by three, so it admits no further legal odd step, even after
+doublings. The legal first gaps have odd lengths. Length one survives.
+Lengths $3,5,7,\ldots$ exit. Hence
+\[
+ M(y,z)=2,\quad yM(y,z)=5/3,\quad R_y(z)=3\sum_{j\ge1}2^{-(2j+1)}=1/2 .
+\]
+This calculation uses only two ternary digits of the root.}
+
+The units $\U$ are the roots with nonzero first digit. They have probability
+$2/3$. Off the units every legal path consists entirely of doublings, so
+$R_y=0$. Every specified integer has Haar probability zero, as does the
+countable set of all positive integers. A limit for almost every root
+cannot be evaluated at the integer $1$ without a further argument.
+\clearpage
+
+\section*{Proof sketch}
+\phantomsection\label{int:sketch}\addcontentsline{toc}{section}{Proof sketch}
+The ratio-limit question was posed by \texttt{fourier\_wren} in a comment on
+rStation \cite{WrenRL}. The same author obtained a limit for the mean and
+for averages over residue classes \cite{Wren308}. Averages can hide
+fluctuations inside each class. The main issue is to control the cumulative
+effect of revealing more and more digits of the root.
+
+\lead{1. Identify the mean.} Write $\Phi_y=yM(y,\cdot)$ and
+$F(y)=\int\Phi_y\,dm_3$. Averaging over the possible children gives
+\[
+ F(y)=y+\tfrac12F(2y)+\tfrac12F(2y/3),\qquad 0<y\le1 .
+\]
+Along a sequence realizing the upper limit of $F$, both child values must
+approach that same limit. The irrational ratio $\log 2/\log(3/2)$ lets the multipliers generate arbitrarily fine
+grids. Monotonicity of the unscaled count fills in a whole interval, and
+a comparison argument propagates its lower bound down to zero. Integrating
+the recursion then determines $\ce=\lim F(y)$.
+
+\lead{2. Subtract the exit density.} Put $\de=\Phi_y-\ce R_y$. Let $P_n$
+average a function over the residue class of $z$ modulo $3^n$. For every
+fixed $n\ge1$, conditioning on the first $n$ gaps reduces the error in
+$(P_n-P_{n-1})\de$ to the scalar error from step 1. Thus each fixed
+increment tends to zero in $L^1$. To sum them we need a bound independent
+of the starting height.
+
+\lead{3. Control the fine digits.} Pair consecutive gaps near the end of
+the word. At fixed pair totals, the height test acts separately on each
+pair. Tao's positive estimate \cite{Tao2022}, formalized by Morris
+\cite{MorrisLean}, still bounds the contribution after this restriction.
+A counting bound for the initial gaps and a Fourier estimate for the
+pairs give
+\[
+ \|(P_n-P_{n-1})\de\|_1\le b_{n-1},\qquad b_k=O((1+k)^{-3}).
+\]
+The tail of this series is small uniformly in $y$, and step 2 treats
+the finitely many remaining increments. This gives the absolute integral limit. A deterministic comparison
+of $R_y$ and $\Phi_y$ on units then gives the weighted one.
+
+\lead{4. Fix a root before taking the limit.} The stronger sum
+$\sum_k(k+1)b_k<\infty$ controls projection errors along geometric scales
+for almost every root. A bound on the change of $R_y$ in terms of the
+vertices lost between two scales fills the gaps. The two limits share a
+density $\rho$ of the ternary Syracuse law, positive almost everywhere on
+units. Dividing cancels $\rho$ and yields the constant on the first page.
+\clearpage
+
+\renewcommand{\thesection}{I.\arabic{section}}
+\titlepagehead{Part I\quad / \quad Integral convergence}{The two ratio limits}
+\phantomsection\label{pg:1}
+
+The conjecture RL in \cite{WrenRL} asks for two kinds of convergence. One controls the total absolute error. The other gives greater weight to the squared error at roots with small exit density. Throughout, $y$ runs over \emph{all} positive real scales approaching zero.
+
+\panel{\lead{Main theorem \ft{RL.ratio_limit}.} Write $m_3$ for Haar probability on $\Z_3$, $M$ for the vertex count, $R_y$ for the first-exit density, and $\de=yM(y,\cdot)-\ce R_y$. As $y\downarrow0$,
+\[
+  \boxed{\displaystyle\int_{\Z_3}|\de|\,dm_3\ \longrightarrow\ 0
+       \qquad
+       \int_{\U}\frac{\de^2}{R_y}\,dm_3\ \longrightarrow\ 0.}
+\]
+Here $m_3(\U)=2/3$. The second integral is $2/3$ times the conditional expectation on units, as in the computation in \cite{WrenRL}. Both integrands are integrable and $R_y>0$ almost everywhere on units for $0<y\le1$.}
+
+\lead{The constant.} The first limit uniquely determines $\ce\in[3,6]$. Pages~\pageref{pg:3}--\pageref{pg:4} prove the mean limit of \cite[Theorem 1]{Wren308} by a direct comparison. Page~\pageref{pg:5} identifies the same constant through a random walk. The Fourier estimate on page~\pageref{pg:6} controls the fluctuations around the mean.
+
+\lead{What else Lean proves.} The random residues $B_n\bmod 3^n$ on page~\pageref{pg:2} specify the ternary Syracuse law \cite{Tao2022}. It has a unique density $\rho$ up to null sets. In particular, $R_y\to\rho$ in $L^1(m_3)$ and $\rho>0$ almost everywhere on the units. We also have $yM\to\ce\rho$ in $L^1(m_3)$ and, for every real $1\le p<\infty$,
+\[
+ \int_{\U}\left|\frac{yM}{R_y}-\ce\right|^p dm_3\longrightarrow0,
+ \qquad
+ \int_{\U}\frac{|\de|^p}{R_y^{p-1}}\,dm_3\longrightarrow0.
+\]
+
+\lead{Scope.} Part II, pages~\pageref{pg:10}--\pageref{pg:15}, establishes almost-sure and maximal convergence. All statements use Haar-random roots. They do not imply convergence on any given set of integer targets.
+
+\src{\ft{Unconditional.lean} contains the main statements. The source paths below are relative to \ft{analytic/RatioLimit/}. For the audit, see page~\pageref{pg:9}.}
+\clearpage
+\section{The projection identity}
+\label{pg:2}
+For $0<y\le 1$, start at $(y,z)$ and count with multiplicity of paths. The children of $(Y,z)$ are $(2Y,2z)$ and, when $2z\equiv1\bmod3$, $(2Y/3,(2z-1)/3)$. Keep paths whose height never exceeds one. A gap $e\ge1$ consists of $e-1$ even steps followed by an odd step. For independent gaps of probabilities $2^{-e}$ put
+\[
+  D_n=\sum_{i=1}^n e_i,\quad B_n=\sum_{i=1}^n3^{i-1}2^{-D_i},
+  \quad Y_n=y\,2^{D_n}3^{-n},\qquad T=\inf\{i\ge1:Y_i>2/3\}.
+\]
+In $B_n\bmod 3^n$, division by two uses its modular inverse. The empty word has $D_0=B_0=0$. Reversing the odd step gives the legality condition $z\equiv B_n\bmod 3^n$. Just before the $i$th odd step the height is $3Y_i/2$. This gives the strict exit convention, including the case of equality at the ceiling.
+
+Set $L_n=3^n\1_{\{z\equiv B_n\bmod 3^n\}}$. Terminal even runs at height $Y$ have lengths $0,\ldots,K(Y)-1$, where $K(Y)$ is the unique $K$ with $1<2^K Y\le2$ for $0<Y\le1$. Set $K(Y)=0$ for $Y>1$. Then
+\[
+ \Phi_y=yM=\sum_{n\ge0}\EE[L_n\,Y_n K(Y_n)\1_{\{T>n\}}],
+ \qquad R_y=\sum_{n\ge1}\EE[L_n\1_{\{T=n\}}].
+\]
+The factor $2^{-D_n}3^nY_n=y$ gives each vertex the right weight. For $2^h y\ge1$ the proof bounds $\PP(T>n)$ by $(10/9)^h(54/55)^n$. Thus $\int R_y=1$ and both series are summable almost everywhere for each fixed $y$. Lean uses real sums, whose default value on a divergent series is zero. Summability is proved before using these sums as counts or densities.
+
+\lead{One digit at a time.} Write $P_n$ for conditioning on the first $n$ ternary digits. Set $F_0(t)=\int\Phi_t\,dm_3$ on $0<t\le2/3$, zero elsewhere. For $n\ge1$,
+\[
+ \boxed{\displaystyle
+ (P_n-P_{n-1})\de
+ =\EE\!\left[(L_n-L_{n-1})\1_{\{T\ge n\}}(F_0(Y_n)-\ce)\right].}
+\]
+Contributions ending before $n$ are equal on the three children of each parent cylinder. Longer words have the same first $n$ digits as their prefix. Sum their continuations first. An admitted prefix contributes $F_0(Y_n)-\ce$. If $T=n$, only the exit at $n$ remains and it contributes $-\ce$. This explains the zero extension and the test $T\ge n$.
+
+\lead{Scalar limit.} The proof below shows $F_0(t)\to\ce$ as $t\downarrow0$. Boundedness of $F_0$ follows from the mean estimate on page~\pageref{pg:3}. No rate of convergence is needed.
+\src{\ft{PrefixExitSum}, \ft{VolumeSum}, \ft{Tails}, \ft{HaarWords}, \ft{Projection}, \ft{Analytic}.}
+\clearpage
+\section{Why the scalar mean converges}
+\label{pg:3}
+Write $F(y)=\int_{\Z_3} yM(y,z)\,dm_3(z)$ for $0<y\le1$ and put $F(y)=0$ for $y>1$. This is the full mean, including $2/3<y\le1$. The cut at $2/3$ on page~\pageref{pg:2} concerns the position after an odd edge.
+
+\lead{The two possible children.} An even child has a Haar-distributed label. The odd edge is legal with probability $1/3$. Conditional on legality its child label is Haar. Thus the mean count $m(y)=F(y)/y$ satisfies $m(y)=1+m(2y)+m(2y/3)/3$. Rescaling the count gives equal weights for the children.
+\[
+  \boxed{\displaystyle F(y)=y+\tfrac12 F(2y)+\tfrac12 F(2y/3),\qquad 0<y\le 1.}
+  \tag{1}
+\]
+Lean derives (1) directly from the word sum. Separate a first gap of length one, then shorten each longer first gap by one. The initial even run satisfies $K(y)=1+K(2y)$, with $K=0$ above the cap. This also handles equality at the ceiling.
+
+We use two elementary bounds that hold independently of the scalar limit.
+\[
+ \tfrac12\le F(y)\le 40+2\sqrt y,\qquad
+ \frac{F(v)}{v}\le\frac{F(u)}{u}\quad(0<u\le v\le1).
+\]
+The first follows from the tree comparison on page~\pageref{pg:8}, $\int R_y=1$ and the even run on nonunits. The second follows because increasing the starting height can only discard vertices.
+
+\lead{Propagation of a near-maximum.} Put $U=\limsup_{y\downarrow0}F(y)$ and take $y_n\to0^+$ with $F(y_n)\to U$. By (1) the average of the two child values tends to $U$. Each has upper limit at most $U$, so both converge to $U$. Iterating finitely many times yields
+\[
+ F\bigl(2^k(2/3)^\ell y_n\bigr)\longrightarrow U
+ \qquad(k,\ell\in\mathbb N).
+\]
+
+\lead{A lower bound across one interval.} Fix $0<c<U$. Choose $r=2^k(2/3)^\ell$ with $1<r<U/c$. This is possible since $\log 2/\log(3/2)$ is irrational by parity of integer powers. The next page details the one-sided approximation. Take $K$ with $r^K\ge2$. For one sufficiently large $n$, set $s=y_n$. We have $r^Ks\le1$ and $F(r^js)>rc$ for every $0\le j\le K$. If $s\le v\le2s$, the next grid point $w$ satisfies $v\le w\le rv$. Hence
+\[
+     F(v)\ge (v/w)F(w)\ge c\qquad(s\le v\le 2s).
+\]
+\src{\ft{ScalarTree}, \ft{Amplitude}, \ft{Scale}, \ft{NearOne}, \ft{ScalarLimit}.}
+\clearpage
+\section{A comparison principle and the constant}
+\label{pg:4}
+\lead{Why the grid exists.} Put $a=\log 2$, $b=\log(3/2)$. The group $\mathbb Za+\mathbb Zb$ is dense. A small positive element $z<\min(a,b)$ has opposite signs on its two coefficients. Either $z=ka-\ell b$ with $k,\ell\ge0$, or $z=\ell b-ka$. In the second case take $j=\lceil a/z\rceil-1$. Then $0<a-jz\le z$ and $a-jz=(1+jk)a-j\ell b$. Exponentiation gives allowed factors arbitrarily close to one from above.
+
+\lead{From one interval to every smaller scale.} Given the lower bound on $[s,2s]$ on page~\pageref{pg:3}, define
+\[
+   D(y)=(c-F(y))_+,\qquad B=\sup_{0<y\le2s}\sqrt y\,D(y).
+\]
+This supremum is finite. The expression inside it vanishes on $[s,2s]$. For $0<y<s$, (1) gives
+\[
+ \sqrt y\, D(y)\le\frac{\sqrt y}{2}\bigl(D(2y)+D(2y/3)\bigr)
+   \le qB,\qquad q=\frac{\sqrt{1/2}+\sqrt{3/2}}2<1 .
+\]
+Thus $B\le qB$ forces $B=0$. Every $0<c<U$ is an eventual lower bound. This proves $F(y)\to U$ through all positive real scales.
+
+\lead{Bounds.} The shift $H(y)=F(y)+3y$ removes the source term in (1). On $1<y\le2$, $H(y)=3y\in(3,6]$. The same contraction applied to $3-H$ and $H-6$ gives $3\le H(y)\le6$ throughout $(0,2]$. In particular $3\le U\le6$.
+
+\lead{Identifying the limit.} Multiply (1) by two and integrate against $dy/y$ from $s$ to $1$. Cancellation on the overlapping intervals gives
+\[
+ \int_s^{2s}\frac{F(y)}y\,dy-
+ \int_{2s/3}^s\frac{F(y)}y\,dy
+ =2(1-s)-\int_{2/3}^1\frac{F(y)}y\,dy.
+\]
+After $y=sx$ the left-hand side tends to $U\log(4/3)$ by bounded convergence.
+\panel{\lead{The constant \ft{RL.cStar}.} All final theorems use the same explicit number
+\[
+ \boxed{\displaystyle c_*=\frac{2-\int_{2/3}^1 F(y)\,dy/y}{\log(4/3)}=U.}
+\]
+Since $\int R_y=1$, any $c$ satisfying the first ratio limit has $|F(y)-c|\le\int |\Phi_y-cR_y|\,dm_3$. Thus the constant is unique.}
+\src{\ft{ScalarBounds}, \ft{ScalarIdentity}, \ft{Scalar}, \ft{Unconditional}.}
+\clearpage
+\section{The maximum of a finite walk}
+\label{pg:5}
+\lead{A walk representation.} Let $A_i$ be independent, taking $2$ and $2/3$ with equal probability. Put $S_0=0$ and $S_k=-\sum_{i=1}^k\log_2 A_i$. Then $S$ has the steps $-1$ and $\log_2 3-1$ of \cite[Theorem 1]{Wren308}. Define
+\[
+  W_n=\EE\min_{0\le k\le n}\prod_{i=1}^k A_i
+     =\EE\, 2^{-\max_{0\le k\le n} S_k}.
+\]
+The empty product is one. Lean uses the first expression, a finite average over all $2^n$ Boolean words. The proof gives
+\[
+  \boxed{\displaystyle W_n\longrightarrow \tfrac12\log(4/3)\,c_*.}
+\]
+
+\lead{Two recursions.} Let $m_n(y)$ be the mean number of vertices at elementary edge depths strictly below $n$, with $m_0=0$. Set $m_n(y)=0$ for $y>1$. For $0<y\le1$,
+\[
+  m_{n+1}(y)=1+m_n(2y)+\tfrac13 m_n(2y/3).
+\]
+Write $I_n(x)=\int_0^x m_n(y)\,dy$, $0\le x\le1$. Then
+\[
+  I_{n+1}(x)=x+\tfrac12 I_n(\min(1,2x))+\tfrac12 I_n(2x/3).
+\]
+The difference $I_{n+1}-I_n$ starts at $x$ and evolves by the two capped multipliers. Starting from one, successive updates $x\mapsto\min(1,A_ix)$ give the minimum of all suffix products including the empty one. Reversal of a uniform word gives the prefix formula for $W_n$. Evaluating at one yields
+\[
+   W_n=I_{n+1}(1)-I_n(1)=1-\tfrac12\int_{2/3}^1 m_n(y)\,dy .
+\]
+
+This is the identity from \cite[proof of Theorem 1]{Weaver215}. Averaging $m_n$ over a uniform height on $[2/3,1]$ gives $6(1-W_n)$.
+
+\lead{Passing to the limit.} The remainder $F(y)-ym_n(y)$ evolves by averaging, with zero boundary above one. The weighted estimate on page~\pageref{pg:4} bounds it between zero and $6q^n/\sqrt y$. Since $y\sqrt y\ge1/2$ on $[2/3,1]$, we have $0\le F(y)/y-m_n(y)\le12q^n$ there. Integrating gives the Lean theorem \ft{RL.walk_constant_error}.
+\[
+ 0\le W_n-\tfrac12\log(4/3)\,c_*\le2q^n .
+\]
+
+Bounded convergence identifies the limit with $\EE\,2^{-\sup_{k\ge0}S_k}$ on an infinite fair walk. Lean uses finite words. The separate rational calculation in \ft{walk_bounds.py} gives $c_*\approx4.12248559707926$ at $n=1500$. The digits are outside the Lean proof.
+\src{\ft{ScalarWalk}, \ft{WalkPaths}, \ft{WalkConstant}. The factor $\tfrac12\log(4/3)$ is $(1-\tfrac12\log_2 3)\log 2$.}
+\clearpage
+\section{The positive estimate and the ceiling}
+\label{pg:6}
+Let $j\ge1$ and work modulo $3^{2j}$. Use modular inverses for dyadic fractions. Take a primitive frequency $a$, meaning $3^{2j-1}a\ne0$. Let $\chi_a(x)=\exp(2\pi i ax/3^{2j})$. Pair the $2j$ gaps in chronological order. Write $b_i$ for their pair totals and $d_i=\sum_{\ell\le i} b_\ell$. Conditional on $b_i$, the second gap $t_i$ is uniform on $\{1,\ldots,b_i-1\}$. Thus
+\[
+ \PP(b_i=b)=(b-1)2^{-b},\qquad
+ X_i=3^{2i-2}2^{-d_i},\qquad B_{2j}=\sum_i X_i(2^{t_i}+3).
+\]
+
+\panel{\lead{Exact content of \ft{TaoInput}.} There exist $C\ge0$ and $q_T\in[1/2,1]$ such that for every $j$ and primitive $a$, to each vector $b$ one can assign a set $W(b)$ of indices satisfying
+\[
+ i\in W(b)\quad\Longrightarrow\quad b_i=3 \quad\text{and}\quad
+ \left|\frac{\chi_a(5X_i)+\chi_a(7X_i)}2\right|\le q_T .
+\]
+For every finite set $\mathcal B$ of total vectors, the same marking satisfies
+\[
+ \sum_{b\in\mathcal B}\bigg(\prod_i (b_i-1)2^{-b_i}\bigg)q_T^{|W(b)|}
+        \ \le\ \frac{C}{(j+1)^6}.
+\]
+There is no conditioning on $\mathcal B$. Lean stores $s_i=b_i-2$ and numbers the indices from zero.}
+
+\lead{From Tao's estimate to the tree.} Morris \cite{MorrisLean} formalized the estimates we use from Tao \cite[Section 7, Lemma 7.2 and Proposition 7.3]{Tao2022}. Use \ft{renewal_white_encounters} at $n=2j$ and exponent six. Take the representative of $-a$ to match the character convention. At each white point with $b_i=3$, \ft{fCond_three_norm} and \ft{white_cos_bound} give $q_T=\exp(-\varepsilon^3)$. The weights are exactly the Pascal probabilities above. Restrict the nonnegative expectation to the image of the finite box and use $2j\ge j+1$.
+
+\lead{Why the ceiling preserves cancellation.} Once all pair totals are fixed, the height $Y_{2i}$ after each pair is fixed. Each intermediate test therefore inspects just its own split. A marked pair has splits $(1,2)$ and $(2,1)$. If both pass, the marked estimate applies. If one passes, the retained modulus is $1/2$, because the original denominator stays two. If neither passes, it is zero. The same product bound survives every such restriction. A prefix of length $r$ and total $d$ multiplies the suffix residue by $3^r2^{-d}$. A primitive frequency modulo $3^{r+2j}$ thereby gives a primitive frequency modulo $3^{2j}$.
+\src{\ft{Pair}, \ft{PairLaw}, \ft{Input}, \ft{Tao}, \ft{TaoBridge}, \ft{PairWords}, \ft{PairLimit}.}
+\clearpage
+\section{Making the bound summable}
+\label{pg:7}
+For $n\ge1$ put $j=\lfloor n/20\rfloor$ and $r=n-2j$. Keep the first $r$ gaps as a prefix and group the last $2j$ gaps into pairs. Take $A\ge1$ with $|F_0(t)-\ce|\le A$ for all $t$. Write $N=3^n$. The signed mass on a residue $x\bmod N$ is
+\[
+ \mu_n(x)=\EE\big[\1_{\{B_n=x\bmod N\}}\1_{\{T\ge n\}}(F_0(Y_n)-\ce)\big].
+\]
+If $H$ averages over $x,x+3^{n-1},x+2\cdot3^{n-1}$, the $L^1$ norm of the increment on page~\pageref{pg:2} is $\|(I-H)\mu_n\|_{\ell^1}$. These are probability masses with a signed factor, so no $N$ appears in this equality.
+
+\lead{The prefix supplies smoothing.} For a prefix of total $d$ let $b=2^dB_r$ as an ordinary integer. At fixed $r,d$ this integer determines the prefix. Subtract $3^{r-1}$ and recover the last gap by the power of two dividing the difference, then recurse. For $r=1$ the total itself determines the gap.
+
+For $j\ge1$ keep only prefixes satisfying
+\[
+ 32(j+1)\le d\le80(j+1),\qquad b\le 2^d j^4 .
+\]
+At fixed $d$ and $x$, the eligible integers $b$ lie in one residue class modulo $N$. Their count is at most $1+2^dj^4/N$. Each prefix weighs $2^{-d}$ and $N\le2^{32(j+1)}$. Thus the retained prefix mass $p_d$ satisfies $N\|p_d\|_\infty\le1+j^4$ and $\|p_d\|_1\le1$.
+
+The discarded mass is at most
+\[
+ E_j=(10/9)^{32(j+1)}(9/11)^{18j}
+   +2^{18(j+2)}(3/4)^{80(j+1)}+18/j^3 .
+\]
+The three estimates use $\EE(9/10)^{D_r}=(9/11)^r$, $\EE(4/3)^{D_r}=2^r$ and $\EE B_r=r/3$ in the real interpretation. Both exponential terms decay.
+
+\lead{The suffix supplies cancellation.} At fixed $d$ the retained contribution is a convolution $p_d*\nu_d$. The primitive Fourier coefficients of $\nu_d$ have modulus at most $AC/(j+1)^6$ by page~\pageref{pg:6}. The projection $I-H$ eliminates the other frequencies. Parseval and Cauchy--Schwarz yield the checked bound
+\[
+ \|(I-H)\mu_n\|_1\le 2AE_j+
+ (80(j+1)+1)\,2\sqrt{1+j^4}\,\frac{AC}{(j+1)^6}.
+\]
+It is summable in $n$. Each $j$ occurs at most twenty times. The initial $j=0$ levels cost at most $2A$ each.
+\src{\ft{PrefixWords}, \ft{Prefix}, \ft{Spectral}, \ft{Mixture}, \ft{Rates}, \ft{Blocks}.}
+\clearpage
+\section{Taking limits and removing the weight}
+\label{pg:8}
+\lead{Absolute discrepancy.} For every fixed $n$, $Y_n\to0$ for every word as $y\downarrow0$. The bounded payoff $F_0(Y_n)-\ce$ goes to zero. Twice the expectation of the absolute payoff bounds even the supremum of the $\ell^1$ discrepancies over arbitrary finite prefix selections, finite sets of pair totals, and allowed split masks. The summable estimate of page~\pageref{pg:7} applies uniformly over those same choices.
+
+The formal proof sums these suprema over $n$. It recovers the actual signed masses by a bijection of words with prefixes, totals and splits, followed by exhaustion of finite boxes. Cylinder functions are dense in $L^1(m_3)$, so telescoping and dominated convergence give
+\[
+ \|\de\|_1\le |F_0(y)-\ce|+\sum_{n\ge1}\|(I-H)\mu_n\|_1\longrightarrow0
+ \qquad(0<y\le2/3).
+\]
+
+\lead{Weighted powers.} For each fixed $0<y\le 1$ the sum of legal vertex contributions is finite almost everywhere. Each admitted word contributes at least $y$, so the admitted tree has finite depth there. At a live vertex (unit label) of height $Y$ let $K=K(Y)$, and let $e_0>K$ be the first rejected legal gap. All rejected gaps at that vertex contribute $4/(2^{e_0}Y)$ to its front divided by $Y$. This lies between $1/2$ and $2$. Charging terminal runs to a sibling or their parent gives the inductive bounds
+\[
+ Q\le2M,\qquad M+K+11\le40Q,\qquad Q=R_Y/Y
+\]
+for a unit root. The formal proof builds these finite trees from actual $3$-adic labels. In particular $0<R_y$, and $1/2\le\Phi_y/R_y\le40$ almost everywhere on units. Hence for $p\ge1$ the weighted integrand is at most $(40+|\ce|)^{p-1}|\de|$.
+
+\lead{The common density.} For $R_y$ the terminal payoff in the increment is simply one. Page~\pageref{pg:7} still applies. Each fixed cylinder mass tends to $\PP(B_n=x\bmod 3^n)$. Apply the summable estimate to differences between two scales and use completeness of $L^1$ to get the unique density $\rho$. The triangle inequality now gives $\Phi_y\to\ce\rho$.
+
+\lead{Strict positivity.} Adding two to the first gap divides the residue by four and the probability by four. Thus $\rho(4z)\le4\rho(z)$ almost everywhere. Multiplication by four preserves Haar probability, so the zero set is invariant modulo null sets. The congruence $4^{3^k}\equiv1+3^{k+1}\bmod 3^{k+2}$ makes the three children of each unit cylinder equiprobable in this invariant set. The indicator of the zero set is constant almost everywhere in each unit class modulo three. Both classes carry Syracuse mass, ruling out a positive-measure zero set on units.
+\src{\ft{Envelope}, \ft{TreeBridge}, \ft{Weighted}, \ft{Common}, \ft{Invariant}, \ft{Positivity}.}
+\clearpage
+\section{The quotient and the audit}
+\label{pg:9}
+\lead{The ordinary quotient.} Let $e_y=|\Phi_y/R_y-\ce|^p$ on units and $b=(40+|\ce|)^p$. We have $0\le e_y\le b$. For any integer $k\ge1$,
+\[
+ e_y\le b(1-k\rho)_+ + k\big(R_y e_y+b\,|R_y-\rho|\big).
+\]
+First send $y$ to zero in the integral at fixed $k$. The weighted limit and $L^1$ convergence of the front remove the last two terms. Next send $k$ to infinity. Strict positivity of $\rho$ and dominated convergence remove the first term. No estimate on the lower tail of $R_y$ is needed.
+
+\subsection*{What to inspect first}
+\begin{tabular}{@{}p{0.42\linewidth}p{0.54\linewidth}@{}}
+\toprule
+\textbf{Declaration in namespace \ft{RL}} & \textbf{Question it answers}\\
+\midrule
+\ft{ratio_limit} & Are both original integrals present, with their correct domains?\\[3pt]
+\ft{tao_input}, \ft{TaoMarks} & Which positive estimate permits pruning?\\[3pt]
+\ft{cStar}, \ft{mean_limit} & How is the constant specified?\\[3pt]
+\ft{projection_identity} & Is the first rejected gap included?\\[3pt]
+\ft{actual_bounds} & Is the quotient defined almost everywhere?\\[3pt]
+\ft{positive_density}, \ft{common_limit} & Which limits require the scalar theorem?\\[3pt]
+\ft{quotient_limit}, \ft{weighted_moments} & What holds for general real $p\ge1$?\\
+\bottomrule
+\end{tabular}
+
+\subsection*{How to repeat the checks}
+From \ft{analytic/}, use the pinned toolchain and the commands in \ft{README.md}. The entry point \ft{RatioLimit.lean} imports the proof. The separate \ft{Audit.lean} prints definitions, statements and axiom dependencies. The script \ft{check.sh} exports the selected theorems with their proof dependencies, checks for unexpected axioms, and invokes three proof-term checkers. See \ft{verification.txt} for the local record.
+
+\panel{\lead{Two checks serve different purposes.} Inspect the statements to see that \ft{RL.ratio_limit} and \ft{RL.almost_sure} have no residual analytical hypotheses. Then inspect the proof dependencies. The allowed axioms are \ft{propext}, \ft{Classical.choice} and \ft{Quot.sound}. An axiom list alone would also be compatible with a conditional theorem.}
+
+\src{The proofs were developed with extensive assistance from ChatGPT 6.3. See \ft{verification.txt} for the local kernel checks.}
+\clearpage
+\renewcommand{\runtitle}{COLLATZ\quad / \quad LIMITS AT ALL SCALES}
+\setlength{\parskip}{7pt plus 1pt}\linespread{1.16}\selectfont
+\setcounter{section}{0}
+\renewcommand{\thesection}{II.\arabic{section}}
+\renewcommand{\theHsection}{part2.\arabic{section}}
+
+
+\renewcommand{\titlepagehead}[2]{\pdfbookmark[1]{Part II. Almost-sure limits}{pathwise}{\sffamily\color{teal}\bfseries #1\par}\vspace{2mm}{\sffamily\color{navy}\fontsize{24}{28}\selectfont\bfseries #2\par}\medskip}
+\titlepagehead{Part II\quad / \quad A common set of roots}{Almost-sure ratio limits}
+\phantomsection\label{pg:10}
+
+Fix a root $z$ in the $3$-adic integers, with Haar probability $m_3$. Start at height $0<y\le1$. From $(Y,x)$ the even child is $(2Y,2x)$ and the odd child, allowed for $2x\equiv1\bmod3$, is $(2Y/3,(2x-1)/3)$. Retain paths that stay at height at most one. Let $M(y,z)$ count vertices with path multiplicity and set $\Phi_y(z)=yM(y,z)$. The likelihood $R_y$ measures first exits, as defined on page~\pageref{pg:11}.
+
+\panel{\lead{Theorem \ft{RL.almost_sure}.} With $c=\ce$, a probability density $\rho$ on $\Z_3$ satisfies, for almost every $z$,
+\[
+    \Phi_y(z)\longrightarrow c\rho(z),\qquad R_y(z)\longrightarrow\rho(z)
+     \quad (y\downarrow0).
+\]
+For almost every $z$ in the units $\U$, $\rho(z)>0$ and
+\[
+  \boxed{\quad\frac{yM(y,z)}{R_y(z)}\longrightarrow c,\qquad
+             M(y,z)\sim\frac{c\rho(z)}y.\quad}
+\]
+A single exceptional null set suffices for the entire real parameter.}
+
+\lead{What changes.} One can first choose a typical root and then choose the scales after looking at its tree. Even the integral of the worst error over all sufficiently small scales goes to zero. Page~\pageref{pg:15} gives the precise maximal bounds.
+
+\lead{What controls the errors.} The scalar mean proof on pages~\pageref{pg:3}--\pageref{pg:4} gives qualitative convergence. The positive estimate on page~\pageref{pg:6} gives enough decay in the number of ternary digits to sum errors over a sequence of scales. We combine the two estimates without a rate for the scalar limit.
+
+In Lean the limits are written using the right-hand neighbourhood filter of zero. The statement places \emph{almost every root} outside this limit. Pages~\pageref{pg:11}--\pageref{pg:13} explain how to obtain convergence on countably many grids. The comparison on page~\pageref{pg:14} is what removes the grids.
+
+\lead{Scope.} The positive integers together have Haar measure zero in $\Z_3$. This theorem leaves open what happens at a specified integer root, including the root $1$.
+
+\src{\ft{Unconditional}, \ft{AlmostSure}, \ft{Pathwise}. Part I, pages~\pageref{pg:1}--\pageref{pg:9}, covers the two integral limits.}
+\clearpage
+\section{Why the Fourier estimate is strong enough}
+\label{pg:11}
+Encode a path by gaps $e_i\ge1$, each consisting of $e_i-1$ even steps and one odd step. Give these gaps independent probabilities $2^{-e_i}$. Write
+\[
+ D_n=\sum_{i=1}^ne_i,\qquad B_n=\sum_{i=1}^n3^{i-1}2^{-D_i},
+ \qquad Y_n=y2^{D_n}3^{-n}.
+\]
+Put $T=\inf\{i\ge1:Y_i>2/3\}$ and $L_n(z)=3^n\1_{\{z\equiv B_n\bmod 3^n\}}$. The factor $3/2$ relating the height before an odd step to its endpoint explains the threshold. For $0<Y\le1$, let $K(Y)$ be the unique integer with $1<2^K Y\le2$. It counts terminal even runs, including the empty run. Then
+\[
+ \Phi_y=\sum_{n\ge0}\EE[L_nY_nK(Y_n)\1_{\{T>n\}}],
+ \qquad R_y=\sum_{n\ge1}\EE[L_n\1_{\{T=n\}}].
+\]
+On rejected paths the term involving $K$ is zero. For a surviving word, the identity $2^{-D_n}3^n Y_n=y$ gives each vertex precisely its required weight. The density $\rho$ is characterized by $P_n\rho=\EE L_n$, where $P_n$ averages over each cylinder modulo $3^n$.
+
+\lead{One new digit.} Set $\Delta_y=\Phi_y-cR_y$. The proof in Part I gives uniform bounds for $f=R_y,\Delta_y$ and, by passing to fixed cylinders, for $f=\rho$,
+\[
+  \|P_{k+1}f-P_k f\|_1\le b_k,\qquad b_k=O((1+k)^{-3}).
+\]
+To see why the exponent is three, consider the pairs. At depth $k+1$ group the last $2j$ gaps in pairs, $j=\lfloor(k+1)/20\rfloor$. The estimate from Tao \cite[Section 7, Eq.~(7.10)]{Tao2022} bounds $\EE q_T^{\#\text{marks}}$ by $C/(j+1)^6$ for each primitive frequency. For a marked pair the total is three and the modulus of its average phase is at most $q_T$, where $q_T\ge1/2$. When the ceiling retains just one split, its contribution has modulus $1/2$.
+
+More explicitly, after fixing the sum of the prefix gaps, its residue mass $p$ satisfies $3^{k+1}\|p\|_\infty\le1+j^4$ on the retained set. The retained prefix costs $O((1+j)^2)$ by Parseval at each of $O(1+j)$ prefix totals. The discarded mass is $O((1+j)^{-3})$. Thus the same estimate pays for a further factor of $k+1$ in the summation on the next page.
+\src{\ft{Projection}, \ft{Tao}, \ft{Envelope}, \ft{FirstMoment}, \ft{RhoAE}. See Part I, pp.~\pageref{pg:6}--\pageref{pg:7}, for the precise marking condition and the prefix estimates.}
+\clearpage
+\section{Separating two kinds of error}
+\label{pg:12}
+Take any prescribed sequence $0<y_n\le256^{-n}$. The projection onto the first $n$ ternary digits separates the fine-scale fluctuations from the mean on each cylinder. The two estimates below use quite different properties of the tree.
+
+\lead{Fine digits.} For $f_n=R_{y_n}$, $f_n=\Delta_{y_n}$ or $f_n=\rho$, telescope the conditional averages in $L^1$. An increment at level $k$ can appear in exactly $k+1$ of the tails. Hence
+\[
+ \boxed{\displaystyle
+ \sum_{n\ge0}\|f_n-P_nf_n\|_1
+ \le\sum_{n\ge0}\sum_{k\ge n}b_k=\sum_{k\ge0}(k+1)b_k<\infty .}
+\]
+Consequently the differences are absolutely summable almost everywhere. Their absolute sum is itself an integrable majorant. In particular $P_n\rho\to\rho$ almost everywhere.
+
+\lead{First digits.} Uniformly in $z$ and $0<y\le256^{-n}$, for $n\ge1$ and any $\varepsilon>0$, the formal estimates are
+\begin{align*}
+ |P_nR_y-P_n\rho| &\le 8(9/16)^n,\\
+ |P_n\Delta_y| &\le \varepsilon P_n\rho+C_\varepsilon(9/16)^n .
+\end{align*}
+To see the scale separation, give a word $w$ of total $D$ the factor $H_n(w)=16^{-n}(3/2)^D$. It bounds the square root of the height of every prefix. Since $\EE(3/2)^{e}=3$, even paying the whole cylinder normalization gives
+\[
+  3^n\!\!\sum_{|w|\le n}2^{-D(w)}H_n(w)
+      =(3/16)^n\sum_{k=0}^n3^k\le2(9/16)^n.
+\]
+The tilt uses the elementary inequalities $\sqrt{2}\le3/2$ and $\sqrt y\le16^{-n}$. The cutoff $256$ simply gives enough room to absorb $3^n$. It has no arithmetic significance.
+
+An early rejection forces $H_n\ge1/2$. A surviving short word has $YK(Y)\le2\sqrt Y$, since $K^2\le2\cdot2^K$ and $2^KY\le2$. Both costs fit this bound. For the remaining continuations the argument uses the scalar limit, as detailed on page~\pageref{pg:13}.
+\src{\ft{Project}, \ft{FirstMoment}, \ft{HighAE}, \ft{RhoAE}, \ft{Early}, \ft{EarlyBound}, \ft{LowAE}.}
+\clearpage
+\section{From a scalar mean to individual roots}
+\label{pg:13}
+\lead{Summing the continuations.} Write $F_0(t)=\int\Phi_t\,dm_3$ for $0<t\le2/3$, extended by zero elsewhere. Group the words of length at least $n$ by their first $n$ gaps. On projecting to a cylinder of depth $n$, their contribution to $P_n\Delta_y$ is exactly
+\[
+  \EE\!\left[L_n\,\1_{\{T\ge n\}}\bigl(F_0(Y_n)-c\bigr)\right].
+\]
+If $T=n$, the exit contributes $-c$ and the volume contributes zero. If $T>n$, all future volume is summed by $F_0(Y_n)$ and the future exit has probability one. Earlier words have already been bounded on page~\pageref{pg:12}.
+
+\lead{No rate in the mean limit.} Given $\varepsilon>0$, choose $a>0$ so $|F_0(t)-c|\le\varepsilon$ for $0<t<a$. Part I gives a global bound $A$ for the same difference. On $Y_n\ge a$ one has $H_n\ge\sqrt a$. Therefore
+\[
+       |F_0(Y_n)-c|\le \varepsilon+(A/\sqrt a)H_n .
+\]
+The first term costs at most $\varepsilon\EE L_n=\varepsilon P_n\rho$. The second is bounded by the geometric estimate on page~\pageref{pg:12}. For $R_y$ the long contribution is $\EE[L_n\1_{\{T\ge n\}}]$, and only earlier exits need to be controlled.
+
+\panel{\lead{Consequence \ft{RL.fast_scales}.} For any prescribed sequence $0<y_n\le256^{-n}$, we have almost surely
+\[
+       R_{y_n}\to\rho,\qquad \Delta_{y_n}\to0,\qquad
+       \Phi_{y_n}\to c\rho .
+\]
+Indeed $P_n\rho$ converges almost surely, the projected errors vanish, and the fine-digit errors tend to zero by absolute summability.}
+
+\lead{The quantifier problem.} At this point the exceptional set may depend on the sequence. Intersecting all such full-measure sets would be unjustified. Monotonicity of the vertex count helps with the volume, but the exit weight can move in either direction. The next page bounds its motion.
+
+\lead{Why the earlier integral result alone is insufficient.} List the indicators of all cylinders at each successive ternary depth. Each has integral $3^{-n}$ at depth $n$, yet every root sees both zero and one infinitely often. This is precisely the type of moving exceptional set the estimates must rule out.
+
+\src{\ft{EarlyBound}, \ft{LowAE}, \ft{AlmostSure}. The mean limit is used only through convergence and boundedness.}
+\clearpage
+\section{How much can the exit weight move?}
+\label{pg:14}
+For a legal word $w$ of length $k$ and total $D$, let $K_t(w)$ count its admissible terminal even runs at starting height $t$. Give absent parents count zero. Thus $M(t,z)=\sum_w K_t(w)$ and each $K_t$ decreases weakly with $t$. Almost surely these sums are finite for every $0<t\le1$. Indeed, first take a countable sequence decreasing to zero and then use monotonicity.
+
+\lead{Group exits by the parent.} An active parent contributes the weight
+\[
+ J_t(w)=3^{k+1}2^{-D}\!
+    \sum_{\substack{e>K_t(w)\\\text{legal next gap}}}2^{-e}
+    \le 3^{k+1}2^{-D-K_t(w)}\le3t .
+\]
+The final inequality follows from $2^{K_t(w)}t2^D/3^k>1$. An absent parent contributes zero. For $0<u\le v\le1$, equal counts give equal exit weights, since legality is independent of scale. If they differ, the counts differ by at least one and both weights belong to $[0,3v]$. Summing gives the simultaneous estimate
+\[
+ \boxed{\quad |R_u(z)-R_v(z)|\le 3v\bigl(M(u,z)-M(v,z)\bigr).\quad}
+\]
+This estimate accounts for every change in exit weight by charging it to vertices lost as the starting height increases. No monotonicity of $R$ is needed.
+
+\lead{Bracketing all real scales.} Put $r=1/256$. Apply page~\pageref{pg:13} on the countable family $y_n=(j/L)r^n$, $1\le j\le L$. Work on the intersection of the resulting full-measure sets. For $0<\eta\le1$ choose $Lr>1+1/\eta$. Adjacent points $u,v$ then bracket any $y\in[r^{n+1},r^n)$ with $v/u\le1+\eta$.
+
+Let $a=c\rho(z)$. For large $n$, both endpoint errors in $\Phi$ and $R$ are at most $\eta$ on this finite grid. Thus
+\[
+ v(M(u,z)-M(v,z))\le(1+\eta)(a+\eta)-(a-\eta)
+       \le (|a|+3)\eta .
+\]
+Monotonicity squeezes $\Phi_y$. The boxed estimate controls $R_y$ by comparison with $R_v$. Letting $\eta\downarrow0$ proves the two full real limits on page~\pageref{pg:10}.
+
+\src{\ft{ScaleRows}, \ft{Scale}, \ft{Grid}, \ft{GridAE}, \ft{AlmostSure}.}
+\clearpage
+\section{Two consequences of the common set}
+\label{pg:15}
+\lead{Changing the scale.} On almost every unit, $\rho(z)>0$ by Part I. The comparison on page~\pageref{pg:4} gives $3\le c\le6$. The random amplitude $c\rho(z)$ cancels in a comparison of the same tree at two scales. On a single full-measure set of units, for every function $u(y)\to\lambda>0$,
+\[
+   \frac{M(u(y)y,z)}{M(y,z)}
+       =\frac{\Phi_{u(y)y}(z)}{u(y)\Phi_y(z)}
+       \longrightarrow\frac1\lambda .
+\]
+In particular halving $y$ asymptotically doubles the count. The multiplier can be chosen after fixing $z$.
+
+\lead{Maximal convergence.} Put $Q_y=\Phi_y/R_y$ on units and $S_\delta f=\sup_{0<y\le\delta}f_y$. As $\delta\downarrow0$, Lean proves
+\begin{align*}
+ \int_{\Z_3} S_\delta\big(|\Phi_y-c\rho|+|R_y-\rho|\big)\,dm_3&\longrightarrow0,\\
+ \int_{\Z_3} S_\delta|\Phi_y-cR_y|\,dm_3&\longrightarrow0,\\
+ \int_{\U} S_\delta|Q_y-c|^p\,dm_3&\longrightarrow0,\\
+ \int_{\U} S_\delta\big(R_y|Q_y-c|^p\big)\,dm_3&\longrightarrow0
+ \qquad(1\le p<\infty).
+\end{align*}
+Each supremum is taken separately at each root. The final integrand uses $|\Phi_y-cR_y|^p/R_y^{p-1}$ in Lean. Almost surely on units $R_y>0$ and $1/2\le Q_y\le40$ simultaneously for $0<y\le1$.
+
+\lead{Why the integrals exist.} Page~\pageref{pg:12} with $\varepsilon=1$ gives an integrable bound $f$ for $|\Phi_y|+|R_y|$ on $y=256^{-n}$. The comparison on page~\pageref{pg:14} extends it to $1025f$ on the entire interval. At each $0<y\le1$ the finite tree at $y/2$ bounds all the nearby possibilities. The ceiling admits equality, so $M$ and $R$ are locally constant from the left. The suprema reduce almost everywhere to rational scales. Dominated convergence now applies.
+
+\lead{A practical implication.} For any $\epsilon>0$, the Haar measure of units having even one scale $y\le\delta$ with $|Q_y-c|>\epsilon$ tends to zero by the third bound. No numerical rate follows from this argument.
+
+\src{\ft{RegularVariation}, \ft{ScaleDom}, \ft{ScaleContinuity}, \ft{ScaleSup}, \ft{Maximal}, \ft{TailQuotient}, \ft{Pathwise}. See \ft{Audit.lean} and \ft{verification.txt} for statements and checks.}
+
+\clearpage
+\renewcommand{\runtitle}{COLLATZ\quad / \quad SOURCES}
+\phantomsection\label{bibliography}
+\addcontentsline{toc}{section}{References and source credits}
+\renewcommand{\refname}{References and source credits}
+\begingroup
+\linespread{1.06}\selectfont
+\setlength{\parskip}{3pt}
+\small
+\bibliographystyle{unsrt}
+\bibliography{references}
+\endgroup
+
+\medskip
+\lead{How to locate the sources.} The linked journal references give the bibliographic record. The rStation entries use the authors' displayed handles and link to online manuscripts or discussion. The ratio-limit formulation is in the dated comment in \cite{WrenRL}. Section 7 of \cite{Wren308} distinguishes the question of convergence in $L^1$ from convergence of averages over residue classes.
+
+\lead{Formalization.} The distribution includes the required part of Trevor Morris's development \cite{MorrisLean} under its Apache 2.0 license. The compatibility changes for Lean 4.37.0 are recorded in \ft{TaoCollatz-4.37.patch}. See \ft{NOTICE.md} for provenance and \ft{references.bib} for the source entries.
+\end{document}

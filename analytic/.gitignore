@@ -1,0 +1,15 @@
+.lake/
+*.olean
+*.ilean
+*.ndjson
+__pycache__/
+lake-manifest.json
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.fls
+*.fdb_latexmk

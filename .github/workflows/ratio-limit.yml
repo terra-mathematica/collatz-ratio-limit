@@ -1,0 +1,43 @@
+name: Ratio limits for capped Collatz trees
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+        working-directory: analytic
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the Lean toolchain
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.37.0'
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --silent --show-error \
+            https://github.com/leanprover/lean4/releases/download/v4.37.0/lean-4.37.0-linux.tar.zst \
+            --output lean.tar.zst
+          echo '7b808df6098591a7f3ce1d473e7a6d55043683fc9fb35242db744ce871f25a43  lean.tar.zst' | sha256sum --check
+          tar --zstd -xf lean.tar.zst
+          rm lean.tar.zst
+          echo "$RUNNER_TEMP/lean-4.37.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib and build
+        run: |
+          set -euo pipefail
+          export MATHLIB_NO_CACHE_ON_UPDATE=1
+          lake update
+          mapfile -t modules < mathlib-modules.txt
+          lake exe cache get "${modules[@]}"
+          lake build
+      - name: Print statements, audit axioms and replay the proof terms
+        run: lake env bash check.sh

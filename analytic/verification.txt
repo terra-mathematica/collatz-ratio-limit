@@ -1,0 +1,339 @@
+A ratio limit for capped Collatz trees
+Local verification record, 28 December 2026
+
+Main results     RL.ratio_limit, RL.almost_sure, RL.changing_scale
+Maximal limits   RL.maximal_densities, RL.maximal_absolute, RL.maximal_ratios
+Former inputs    RL.tao_input and RL.wren_mean are proved without hypotheses.
+Scalar results   RL.mean_limit, RL.cStar_bounds, RL.ratio_constant_unique
+Finite walk      RL.walk_constant and RL.walk_constant_error
+Toolchain        leanprover/lean4:v4.37.0
+Mathlib          b19a33db3379b26e9dd8e640ee93c4f0548fca0a
+TaoCollatz       907302e6dcf796ad64261d668b18b12fecdd7096, port in NOTICE.md
+Project          82 RatioLimit modules, 26 TaoCollatz modules and RatioLimit.lean
+Review targets   65 selected theorems plus their complete proof dependencies
+Axioms           Classical.choice, Quot.sound, propext
+Export           47,516 declarations accepted by the three checkers
+Export SHA-256   8c47e3ca1bdb97d92a0e21c3d0853f3dcaeab3ce1070fcff134cf0d919e2afcf
+
+Scope
+The assertions use Haar probability on the 3-adic integers and its restriction
+to units. They do not determine the behavior of any particular integer root.
+Review the statement and definitions as well as the axiom dependencies below.
+The optional decimal computation at the end of this file is outside Lean.
+
+Method
+The release sources were built with Lake and warnings as errors for the
+proof modules. A preliminary check used the built RatioLimit support modules,
+a direct Lean build of the TaoCollatz sources and direct compilation of the
+adapter, final statements and entry point. The release build used Lake for
+all modules. These checks shared local dependencies. The statement reports
+agreed after removing Lake's path-manifest warning. The two exports of the
+selected theorem closure were byte-for-byte identical. The validator and
+three proof checkers were run on that common export. Their outputs are below.
+Some checks ran concurrently. The script check.sh runs them sequentially.
+
+The local manifest pointed at cached Mathlib sources and dependencies,
+so Lake warned that the dependency kind differed from the Git source.
+The distributed package omits that local manifest and pins the Git revision
+in lakefile.toml. A fresh public Git checkout and the GitHub Actions workflow
+were not tested here. See README.md for commands to reproduce the checks.
+
+Build and statement audit
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+✔ [7524/7530] Built RatioLimit.TaoBridge (3.9s)
+✔ [7526/7530] Built RatioLimit.Unconditional (2.5s)
+✔ [7528/7530] Built RatioLimit (2.0s)
+Build completed successfully (7530 jobs).
+warning: manifest out of date: source kind (git/path) of dependency 'mathlib' changed; use `lake update mathlib` to update it
+def RL.cStar : ℝ :=
+(2 - ∫ (y : ℝ) in 2 / 3..1, RL.meanΦ y / y) / Real.log (4 / 3)
+def RL.meanΦ : ℝ → ℝ :=
+fun y => ∫ (z : ℤ_[3]), RL.Φ y z ∂RL.m3
+RL.ratio_limit_exists :
+  ∃ c,
+    3 ≤ c ∧
+      c ≤ 6 ∧
+        Filter.Tendsto (fun y => ∫ (z : ℤ_[3]), |y * RL.M y z - c * RL.R y z| ∂RL.m3) (nhdsWithin 0 (Set.Ioi 0))
+            (nhds 0) ∧
+          Filter.Tendsto (fun y => ∫ (z : ℤ_[3]) in RL.units3, (y * RL.M y z - c * RL.R y z) ^ 2 / RL.R y z ∂RL.m3)
+            (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+RL.ratio_integrable {y : ℝ} (hy : 0 < y) (hu : y ≤ 1) :
+  MeasureTheory.Integrable (fun z => |y * RL.M y z - RL.cStar * RL.R y z|) RL.m3 ∧
+    MeasureTheory.IntegrableOn (fun z => (y * RL.M y z - RL.cStar * RL.R y z) ^ 2 / RL.R y z) RL.units3 RL.m3 ∧
+      ∀ᵐ (z : ℤ_[3]) ∂RL.m3.restrict RL.units3, 0 < RL.R y z
+RL.ratio_constant_unique {c : ℝ}
+  (h :
+    Filter.Tendsto (fun y => ∫ (z : ℤ_[3]), |y * RL.M y z - c * RL.R y z| ∂RL.m3) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)) :
+  c = RL.cStar
+RL.mean_limit : Filter.Tendsto (fun y => ∫ (z : ℤ_[3]), y * RL.M y z ∂RL.m3) (nhdsWithin 0 (Set.Ioi 0)) (nhds RL.cStar)
+RL.cStar_bounds : 3 ≤ RL.cStar ∧ RL.cStar ≤ 6
+RL.tao_input : RL.TaoInput
+RL.wren_mean : RL.WrenMean RL.cStar
+RL.meanΦ_rec_full {y : ℝ} (hy : 0 < y) (hu : y ≤ 1) : RL.meanΦ y = y + RL.meanΦ (2 * y) / 2 + RL.meanΦ (2 * y / 3) / 2
+RL.scalar_converges (F : ℝ → ℝ) (hb : ∀ (y : ℝ), 0 < y → y ≤ 1 → 1 / 2 ≤ F y ∧ F y ≤ 42)
+  (hm : ∀ (u v : ℝ), 0 < u → u ≤ v → v ≤ 1 → u * F v ≤ v * F u)
+  (hr : ∀ (y : ℝ), 0 < y → y ≤ 1 / 2 → F y = y + F (2 * y) / 2 + F (2 * y / 3) / 2) :
+  ∃ c, Filter.Tendsto F (nhdsWithin 0 (Set.Ioi 0)) (nhds c)
+TaoCollatz.renewal_white_encounters (A : ℝ) (hA : 0 < A) :
+  ∃ C > 0,
+    ∀ (n ξ : ℕ),
+      ¬3 ∣ ξ →
+        1 ≤ n →
+          ((TaoCollatz.pascal.iid (n / 2)).expect fun b =>
+              Real.exp
+                (-↑TaoCollatz.epsBW ^ 3 * ↑{j | b j = 3 ∧ TaoCollatz.white n ξ ↑j ↑(TaoCollatz.pre b (↑j + 1))}.card)) ≤
+            C * ↑n ^ (-A)
+def RL.TaoInput : Prop :=
+∃ C, 0 ≤ C ∧ RL.TaoMarks C
+def RL.TaoMarks : ℝ → Prop :=
+fun C =>
+  ∃ q,
+    1 / 2 ≤ q ∧
+      q ≤ 1 ∧
+        ∀ (j : ℕ),
+          0 < j →
+            ∀ (a : ZMod (3 ^ (2 * j))),
+              3 ^ (2 * j - 1) * a ≠ 0 →
+                ∃ marked,
+                  (∀ (s : Fin j → ℕ), ∀ i ∈ marked s, RL.whitePair a q s i) ∧
+                    ∀ (box : Finset (Fin j → ℕ)), ∑ s ∈ box, RL.pairWt s * q ^ (marked s).card ≤ RL.taoRate C j
+def RL.whitePair : {j : ℕ} → ZMod (3 ^ (2 * j)) → ℝ → (Fin j → ℕ) → Fin j → Prop :=
+fun {j} a q s i =>
+  have x := RL.phaseX (2 * j) 0 0 s i;
+  s i = 1 ∧ ‖(ZMod.stdAddChar (x * 5 * a) + ZMod.stdAddChar (x * 7 * a)) / 2‖ ≤ q
+def RL.taoRate : ℝ → ℕ → ℝ :=
+fun C j => C / (↑j + 1) ^ 6
+def RL.WrenMean : ℝ → Prop :=
+fun c => Filter.Tendsto (fun y => ∫ (z : ℤ_[3]), RL.Φ y z ∂RL.m3) (nhdsWithin 0 (Set.Ioi 0)) (nhds c)
+def RL.Φ : ℝ → ℤ_[3] → ℝ :=
+fun y z => y * RL.M y z
+def RL.M : ℝ → ℤ_[3] → ℝ :=
+fun y z =>
+  ∑' (w : List ℕ),
+    if RL.res3 w.length z = RL.offset w.length w ∧ RL.survives y w then ↑(RL.runLength (RL.height y w)) else 0
+def RL.R : ℝ → ℤ_[3] → ℝ :=
+fun y => RL.density (RL.exit y)
+def RL.exit : ℝ → List ℕ → ℝ :=
+fun y w => if w ≠ [] ∧ RL.passing y w.length w ∧ 2 / 3 < RL.height y w then RL.weight w else 0
+def RL.units3 : Set ℤ_[3] :=
+{z | RL.res3 1 z ≠ 0}
+def RL.SyracuseDensity : (ℤ_[3] → ℝ) → Prop :=
+fun ρ =>
+  MeasureTheory.Integrable ρ RL.m3 ∧
+    (∀ᵐ (z : ℤ_[3]) ∂RL.m3, 0 ≤ ρ z) ∧
+      ∫ (z : ℤ_[3]), ρ z ∂RL.m3 = 1 ∧
+        ∀ (n : ℕ) (x : ZMod (3 ^ n)), RL.cylinderMass RL.m3 RL.res3 ρ n x = RL.syracuse n x
+RL.ratio_limit :
+  Filter.Tendsto (fun y => ∫ (z : ℤ_[3]), |y * RL.M y z - RL.cStar * RL.R y z| ∂RL.m3) (nhdsWithin 0 (Set.Ioi 0))
+      (nhds 0) ∧
+    Filter.Tendsto (fun y => ∫ (z : ℤ_[3]) in RL.units3, (y * RL.M y z - RL.cStar * RL.R y z) ^ 2 / RL.R y z ∂RL.m3)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+RL.common_limit :
+  ∃ ρ,
+    RL.SyracuseDensity ρ ∧
+      Filter.Tendsto (fun y => ∫ (z : ℤ_[3]), |RL.R y z - ρ z| ∂RL.m3) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) ∧
+        Filter.Tendsto (fun y => ∫ (z : ℤ_[3]), |y * RL.M y z - RL.cStar * ρ z| ∂RL.m3) (nhdsWithin 0 (Set.Ioi 0))
+          (nhds 0)
+RL.positive_density :
+  ∃ ρ,
+    RL.SyracuseDensity ρ ∧
+      (∀ᵐ (z : ℤ_[3]) ∂RL.m3.restrict RL.units3, 0 < ρ z) ∧
+        Filter.Tendsto (fun y => ∫ (z : ℤ_[3]), |RL.R y z - ρ z| ∂RL.m3) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+RL.quotient_limit (p : ℝ) (hp : 1 ≤ p) :
+  Filter.Tendsto (fun y => ∫ (z : ℤ_[3]) in RL.units3, |y * RL.M y z / RL.R y z - RL.cStar| ^ p ∂RL.m3)
+    (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+RL.weighted_moments (p : ℝ) (hp : 1 ≤ p) :
+  Filter.Tendsto (fun y => ∫ (z : ℤ_[3]) in RL.units3, RL.moment RL.cStar p y z ∂RL.m3) (nhdsWithin 0 (Set.Ioi 0))
+    (nhds 0)
+RL.actual_bounds {y : ℝ} (hy : 0 < y) (hu : y ≤ 1) :
+  ∀ᵐ (z : ℤ_[3]) ∂RL.m3.restrict RL.units3,
+    0 < RL.R y z ∧ 0 < RL.Φ y z ∧ RL.R y z ≤ 2 * RL.Φ y z ∧ RL.Φ y z ≤ 40 * RL.R y z
+RL.uniform_pruning_limit {F : ℝ → ℝ} {c A C : ℝ} (hw : RL.Wren F c A) (hc : 0 ≤ C) (ht : RL.TaoMarks C) :
+  Filter.Tendsto (RL.budget F c) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+RL.almost_sure :
+  ∃ ρ,
+    RL.SyracuseDensity ρ ∧
+      (∀ᵐ (z : ℤ_[3]) ∂RL.m3,
+          Filter.Tendsto (fun y => y * RL.M y z) (nhdsWithin 0 (Set.Ioi 0)) (nhds (RL.cStar * ρ z)) ∧
+            Filter.Tendsto (fun y => RL.R y z) (nhdsWithin 0 (Set.Ioi 0)) (nhds (ρ z))) ∧
+        ∀ᵐ (z : ℤ_[3]) ∂RL.m3.restrict RL.units3,
+          0 < ρ z ∧
+            Filter.Tendsto (fun y => y * RL.M y z / RL.R y z) (nhdsWithin 0 (Set.Ioi 0)) (nhds RL.cStar) ∧
+              Asymptotics.IsEquivalent (nhdsWithin 0 (Set.Ioi 0)) (fun y => RL.M y z) fun y => RL.cStar * ρ z / y
+RL.changing_scale :
+  ∀ᵐ (z : ℤ_[3]) ∂RL.m3.restrict RL.units3,
+    ∀ (u : ℝ → ℝ) (l : ℝ),
+      0 < l →
+        Filter.Tendsto u (nhdsWithin 0 (Set.Ioi 0)) (nhds l) →
+          Filter.Tendsto (fun y => RL.M (u y * y) z / RL.M y z) (nhdsWithin 0 (Set.Ioi 0)) (nhds (1 / l))
+RL.ae_scale_summable :
+  ∀ᵐ (z : ℤ_[3]) ∂RL.m3,
+    ∀ (y : ℝ),
+      0 < y →
+        y ≤ 1 → Summable (RL.treeObs (RL.legal3 z) (RL.volume y)) ∧ Summable (RL.treeObs (RL.legal3 z) (RL.exit y))
+RL.simultaneous_bounds :
+  ∀ᵐ (z : ℤ_[3]) ∂RL.m3.restrict RL.units3,
+    ∀ (y : ℝ), 0 < y → y ≤ 1 → 0 < RL.R y z ∧ 0 < RL.Φ y z ∧ RL.R y z ≤ 2 * RL.Φ y z ∧ RL.Φ y z ≤ 40 * RL.R y z
+RL.ae_scale_bounds :
+  ∀ᵐ (z : ℤ_[3]) ∂RL.m3,
+    ∀ (u v : ℝ),
+      0 < u → u ≤ v → v ≤ 1 → 0 ≤ RL.M v z ∧ RL.M v z ≤ RL.M u z ∧ |RL.R u z - RL.R v z| ≤ 3 * v * (RL.M u z - RL.M v z)
+RL.levelCost_moment {A C : ℝ} (ha : 0 ≤ A) (hc : 0 ≤ C) : Summable fun n => (↑n + 1) * RL.cost A C ((n + 1) / 20)
+RL.fast_scales {ρ : ℤ_[3] → ℝ} (hr : RL.SyracuseDensity ρ) (u : ℕ → ℝ) (hu : ∀ (n : ℕ), 0 < u n ∧ u n ≤ (1 / 256) ^ n) :
+  ∀ᵐ (z : ℤ_[3]) ∂RL.m3,
+    Filter.Tendsto (fun n => RL.Φ (u n) z) Filter.atTop (nhds (RL.cStar * ρ z)) ∧
+      Filter.Tendsto (fun n => RL.R (u n) z) Filter.atTop (nhds (ρ z))
+def RL.leftSup : (ℝ → ℤ_[3] → ℝ) → ℝ → ℤ_[3] → ℝ :=
+fun F y z => ⨆ t, F (↑t) z
+def RL.deviation : ℝ → (ℤ_[3] → ℝ) → ℝ → ℤ_[3] → ℝ :=
+fun c ρ y z => |RL.Φ y z - c * ρ z| + |RL.R y z - ρ z|
+def RL.qError : ℝ → ℝ → ℝ → ℤ_[3] → ℝ :=
+fun c p y z => |RL.Φ y z / RL.R y z - c| ^ p
+def RL.moment : ℝ → ℝ → ℝ → ℤ_[3] → ℝ :=
+fun c p y z => |RL.Φ y z - c * RL.R y z| ^ p / RL.R y z ^ (p - 1)
+RL.full_dom :
+  ∃ g,
+    MeasureTheory.Integrable g RL.m3 ∧ ∀ᵐ (z : ℤ_[3]) ∂RL.m3, ∀ (y : ℝ), 0 < y → y ≤ 1 → |RL.Φ y z| + |RL.R y z| ≤ g z
+RL.maximal_densities :
+  ∃ ρ,
+    RL.SyracuseDensity ρ ∧
+      (∀ (δ : ℝ), 0 < δ → δ ≤ 1 → MeasureTheory.Integrable (RL.leftSup (RL.deviation RL.cStar ρ) δ) RL.m3) ∧
+        Filter.Tendsto (fun δ => ∫ (z : ℤ_[3]), RL.leftSup (RL.deviation RL.cStar ρ) δ z ∂RL.m3)
+          (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+RL.maximal_absolute :
+  have F := fun y z => |RL.Φ y z - RL.cStar * RL.R y z|;
+  (∀ (δ : ℝ), 0 < δ → δ ≤ 1 → MeasureTheory.Integrable (RL.leftSup F δ) RL.m3) ∧
+    Filter.Tendsto (fun δ => ∫ (z : ℤ_[3]), RL.leftSup F δ z ∂RL.m3) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+RL.maximal_ratios (p : ℝ) (hp : 1 ≤ p) :
+  (∀ (δ : ℝ),
+      0 < δ →
+        δ ≤ 1 →
+          MeasureTheory.IntegrableOn (RL.leftSup (RL.qError RL.cStar p) δ) RL.units3 RL.m3 ∧
+            MeasureTheory.IntegrableOn (RL.leftSup (RL.moment RL.cStar p) δ) RL.units3 RL.m3) ∧
+    Filter.Tendsto (fun δ => ∫ (z : ℤ_[3]) in RL.units3, RL.leftSup (RL.qError RL.cStar p) δ z ∂RL.m3)
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) ∧
+      Filter.Tendsto (fun δ => ∫ (z : ℤ_[3]) in RL.units3, RL.leftSup (RL.moment RL.cStar p) δ z ∂RL.m3)
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+'RL.ratio_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.ratio_limit_L1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.ratio_limit_weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.weighted_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.quotient_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.positive_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.common_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.syracuse_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.actual_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.weighted_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.moment_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.quotient_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.uniform_pruning_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.projection_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.volume_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.phi_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.front_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.front_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.exit_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.taoBound_of_marks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.wren_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.almost_sure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.ae_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.ae_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.changing_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.simultaneous_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.mean_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.ae_scale_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.ae_counted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.ae_scale_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.ae_scale_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.ae_scale_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.project_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.levelCost_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.projected_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.projected_front' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.fast_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.grid_interpolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.full_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.maximal_densities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.maximal_absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.maximal_ratios' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.ratio_limit_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.ratio_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.ratio_constant_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.near_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.meanΦ_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.meanΦ_rec_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.meanΦ_shift_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.scalar_converges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.mean_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.wren_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.mean_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.cStar_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.cStar_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RL.tao_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TaoCollatz.renewal_white_encounters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TaoCollatz.fCond_three_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TaoCollatz.white_cos_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+def RL.walkFactor : Bool → ℝ :=
+fun b => if b = true then 2 else 2 / 3
+def RL.walkPrefixMin : List Bool → ℝ :=
+fun w => (Finset.range (w.length + 1)).inf' ⋯ fun k => (List.map RL.walkFactor (List.take k w)).prod
+def RL.walkMean : ℕ → ℝ → ℝ :=
+fun x x_1 => Nat.brecOn (motive := fun x => ℝ → ℝ) x RL.walkMean._f x_1
+RL.walkMean_limit : Filter.Tendsto (fun n => RL.walkMean n 1) Filter.atTop (nhds (RL.cStar * Real.log (4 / 3) / 2))
+'RL.walkMean_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+RL.walk_paths (W : ℕ → ℝ → ℝ) (h0 : ∀ (x : ℝ), W 0 x = x)
+  (hs : ∀ (n : ℕ) (x : ℝ), W (n + 1) x = (W n (min 1 (2 * x)) + W n (min 1 (2 * x / 3))) / 2) (n : ℕ) :
+  W n 1 = (∑ w, RL.walkPrefixMin (List.ofFn w)) / 2 ^ n
+'RL.walk_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+RL.walk_constant :
+  Filter.Tendsto (fun n => (∑ w, RL.walkPrefixMin (List.ofFn w)) / 2 ^ n) Filter.atTop
+    (nhds (RL.cStar * Real.log (4 / 3) / 2))
+'RL.walk_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+RL.walkMean_rate : 0 < (√(1 / 2) + √(3 / 2)) / 2 ∧ (√(1 / 2) + √(3 / 2)) / 2 < 1
+'RL.walkMean_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+RL.walkMean_error (n : ℕ) :
+  0 ≤ RL.walkMean n 1 - RL.cStar * Real.log (4 / 3) / 2 ∧
+    RL.walkMean n 1 - RL.cStar * Real.log (4 / 3) / 2 ≤ 2 * ((√(1 / 2) + √(3 / 2)) / 2) ^ n
+'RL.walkMean_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+RL.walk_constant_error (n : ℕ) :
+  have W := (∑ w, RL.walkPrefixMin (List.ofFn w)) / 2 ^ n;
+  0 ≤ W - RL.cStar * Real.log (4 / 3) / 2 ∧ W - RL.cStar * Real.log (4 / 3) / 2 ≤ 2 * ((√(1 / 2) + √(3 / 2)) / 2) ^ n
+'RL.walk_constant_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Export and validation
+Exporting 65 theorems with their proof dependencies
+Theorems present RL.ratio_limit RL.ratio_limit_L1 RL.ratio_limit_weighted RL.weighted_moments RL.quotient_limit RL.positive_density RL.common_limit RL.syracuse_unique RL.actual_bounds RL.weighted_control RL.moment_estimate RL.quotient_estimate RL.uniform_pruning_limit RL.projection_identity RL.volume_density RL.phi_integrable RL.front_integrable RL.front_integral RL.exit_sum RL.taoBound_of_marks RL.wren_bound RL.almost_sure RL.ae_limits RL.ae_quotient RL.changing_scale RL.simultaneous_bounds RL.mean_bounds RL.ae_scale_summable RL.ae_counted RL.ae_scale_bounds RL.ae_scale_continuous RL.ae_scale_constant RL.project_ae RL.levelCost_moment RL.projected_signed RL.projected_front RL.fast_scales RL.grid_interpolate RL.full_dom RL.maximal_densities RL.maximal_absolute RL.maximal_ratios RL.ratio_limit_exists RL.ratio_integrable RL.ratio_constant_unique RL.near_one RL.meanΦ_mono RL.meanΦ_rec_full RL.meanΦ_shift_bound RL.scalar_converges RL.mean_identity RL.wren_mean RL.mean_limit RL.cStar_pos RL.cStar_bounds RL.tao_input TaoCollatz.renewal_white_encounters TaoCollatz.fCond_three_norm TaoCollatz.white_cos_bound RL.walkMean_limit RL.walk_paths RL.walk_constant RL.walkMean_rate RL.walkMean_error RL.walk_constant_error
+Axioms Classical.choice Quot.sound propext
+8c47e3ca1bdb97d92a0e21c3d0853f3dcaeab3ce1070fcff134cf0d919e2afcf  proofs.ndjson
+
+leanchecker --from-export proofs.ndjson
+Lean default kernel accepts the solution
+
+real	2m9.739s
+user	2m4.878s
+sys	0m1.442s
+
+con-leche --verified proofs.ndjson
+con-leche: stats: phases: parse 3.0s (index 0.1s), check 17.7s
+con-leche: stats: check pool: 17.734s wall, 9 workers, 47516 records, busy 158.844s (99.5%); tail 0.069s after the last start, 9 busy then, 0.243s worker-time in it (38.7%)
+con-leche: stats: peak RSS 0.53 GiB
+con-leche: accepted 47516 declarations (--verified)
+
+real	0m20.900s
+user	1m40.665s
+sys	0m3.072s
+
+con-ron --verified proofs.ndjson
+con-ron: accepted 47516 declarations (--verified)
+
+real	0m18.473s
+user	1m11.143s
+sys	0m1.759s
+
+All three proof checkers returned exit status zero.
+
+Separate numerical check in Python
+Optional rational calculation outside Lean
+Direct enumeration agrees for lengths 0 to 10. Horizon 1500.
+4.12248559707926058536 <= cStar <= 4.12248559707926058538
+Both integer recursions agree at every horizon through 1500
