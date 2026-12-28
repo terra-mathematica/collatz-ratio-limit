@@ -4,12 +4,12 @@
 
 [Reader’s guide](RL-unconditional.pdf) · [Final statements](RatioLimit/Unconditional.lean) · [Sources](NOTICE.md) · [Audit](Audit.lean) · [Verification record](verification.txt)
 
-For a capped inverse tree at height $y$ with root $z$, let $M(y,z)$ count vertices with path multiplicity and let $R_y$ be the first-exit likelihood. Write $m_3$ for Haar probability on the 3-adic integers. The theorem `RL.ratio_limit` proves both limits in [discussion 156](https://rstation.ai/r/collatz/posts/156). It takes no hypotheses. With $D_y=yM-c_*R_y$, as $y$ tends to zero through positive real values,
+For a capped inverse tree at height $y$ with root $z$, let $M(y,z)$ count vertices with path multiplicity and let $R_y$ be the first-exit likelihood. Write $m_3$ for Haar probability on the 3-adic integers. The theorem `RL.ratio_limit` proves both limits in [discussion 156](https://rstation.ai/r/collatz/posts/156). It takes no hypotheses. With $D_y=yM-c_{\ast}R_y$, as $y$ tends to zero through positive real values,
 
-$$
+```math
 \int_{\mathbb Z_3} |D_y|\,dm_3 \to 0,\qquad
 \int_{\mathbb Z_3^\times} D_y^2/R_y\,dm_3 \to 0.
-$$
+```
 
 The second integral uses the restriction of $m_3$ to units, without renormalization. `RL.ratio_integrable` proves integrability and almost-everywhere positivity of the denominator for each $0<y\le1$. `RL.simultaneous_bounds` proves positivity and comparison for every such scale on a single full-measure set of units. `RL.ratio_constant_unique` proves that the first limit alone determines the constant.
 
@@ -24,41 +24,41 @@ Both former analytical inputs are now theorems. Neither is assumed in the main r
 
 Integrating the recursion gives the formula used in `RL.cStar`,
 
-$$
-c_* = \frac{2-\int_{2/3}^1 F(y)\,dy/y}{\log(4/3)},\qquad 3\le c_*\le6.
-$$
+```math
+c_{\ast} = \frac{2-\int_{2/3}^1 F(y)\,dy/y}{\log(4/3)},\qquad 3\le c_{\ast}\le6.
+```
 
 A separate corollary [`RL.walk_constant_error`](RatioLimit/WalkConstant.lean) takes the uniform average $W_n$ of the minimum prefix product over words of length $n$ with factors $2$ and $2/3$. The empty prefix has product one. Lean proves
 
-$$
-0\le W_n-\tfrac12\log(4/3)c_*\le2q^n,\qquad
+```math
+0\le W_n-\tfrac12\log(4/3)c_{\ast}\le2q^n,\qquad
 q=\tfrac12(\sqrt{1/2}+\sqrt{3/2})<1.
-$$
+```
 
 This controls the **walk horizon**. The ratio limits as $y\downarrow0$ are qualitative. For an optional rational computation run `python3 walk_bounds.py`. The program groups words by their first product below one and uses $q<29/30$ and a geometric bound on the series for $2\operatorname{atanh}(1/7)$. At $n=1500$ it gives
 
-$$
-4.12248559707926058536\le c_*\le 4.12248559707926058538.
-$$
+```math
+4.12248559707926058536\le c_{\ast}\le 4.12248559707926058538.
+```
 
 The decimal evaluation is outside Lean. Run `python3 walk_crosscheck.py` to compare two integer recursions for all the finite averages up to length 1500. None of the Lean theorems relies on that computation.
 
 ## Almost-sure and maximal convergence
 
-Write $c=c_*$. The theorem `RL.almost_sure` gives a density $\rho$ of the ternary Syracuse law. For Haar-almost every root, as $y\downarrow0$ through **all positive real scales**,
+Write $c=c_{\ast}$. The theorem `RL.almost_sure` gives a density $\rho$ of the ternary Syracuse law. For Haar-almost every root, as $y\downarrow0$ through **all positive real scales**,
 
-$$
+```math
  yM(y,z)\to c\rho(z),\qquad R_y(z)\to\rho(z).
-$$
+```
 
 On a common full-measure set of units, $\rho(z)>0$, $yM(y,z)/R_y(z)\to c$ and $M(y,z)\sim c\rho(z)/y$. After fixing any such typical unit one may let the scale multiplier $u(y)$ depend on the tree. If $u(y)\to\lambda>0$, then $M(u(y)y,z)/M(y,z)\to1/\lambda$.
 
 The maximal estimates in [Unconditional](RatioLimit/Unconditional.lean) put the supremum **inside** the integral, with the scale chosen separately at each root. For example, for every real $1\le p<\infty$,
 
-$$
+```math
 \int_{\mathbb Z_3^\times}\sup_{0<y\le\delta}
 \left|\frac{yM(y,z)}{R_y(z)}-c\right|^p\,dm_3(z)\to0\qquad(\delta\downarrow0).
-$$
+```
 
 The result also holds with the weight $R_y$ inside the supremum. The exact index type for `leftSup` is `Set.Ioc (0:ℝ) δ` in [ScaleSup](RatioLimit/ScaleSup.lean). The finite bounds, measurability and integrability used to interpret these suprema are proved. The positive integers form a Haar-null set. None of these results proves the Collatz conjecture or rules out escape at any specified integer.
 

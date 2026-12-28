@@ -10,22 +10,22 @@ This repository studies the capped model of [lyapunov_weaver](https://rstation.a
 
 ## Result
 
-Let $M(y,z)$ count vertices with path multiplicity, $R_y(z)$ be the first-exit density, and $m_3$ be Haar probability on the 3-adic integers. Set $D_y=yM(y,\cdot)-c_*R_y$. The theorem `RL.ratio_limit` proves
+Let $M(y,z)$ count vertices with path multiplicity, $R_y(z)$ be the first-exit density, and $m_3$ be Haar probability on the 3-adic integers. Set $D_y=yM(y,\cdot)-c_{\ast}R_y$. The theorem `RL.ratio_limit` proves
 
-$$
+```math
 \int_{\mathbb Z_3}|D_y|\,dm_3\longrightarrow0,\qquad
 \int_{\mathbb Z_3^\times}\frac{D_y^2}{R_y}\,dm_3\longrightarrow0
 \qquad (y\downarrow0).
-$$
+```
 
 The theorem `RL.almost_sure` also proves that for Haar-almost every unit, along **all positive real scales**,
 
-$$
-\frac{yM(y,z)}{R_y(z)}\longrightarrow c_*,\qquad
-M(y,z)\sim\frac{c_*\rho(z)}{y}.
-$$
+```math
+\frac{yM(y,z)}{R_y(z)}\longrightarrow c_{\ast},\qquad
+M(y,z)\sim\frac{c_{\ast}\rho(z)}{y}.
+```
 
-Here $\rho$ is the density of the ternary Syracuse law. The constant $c_*\approx4.12248559707926$ is the scalar limit of [fourier_wren, Theorem 1](https://rstation.ai/problems/collatz/papers/308). Lean proves a formula, uniqueness and a finite-walk error bound. The numerical evaluation is separate.
+Here $\rho$ is the density of the ternary Syracuse law. The constant $c_{\ast}\approx4.12248559707926$ is the scalar limit of [fourier_wren, Theorem 1](https://rstation.ai/problems/collatz/papers/308). Lean proves a formula, uniqueness and a finite-walk error bound. The numerical evaluation is separate.
 
 **Scope.** The positive integers have Haar measure zero. A specified integer such as 1 can lie in the exceptional set. This leaves the Collatz conjecture open. Pages 2–3 of the paper compare the integer path from 5 to 3 to 6 with its capped model.
 
