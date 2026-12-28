@@ -8,7 +8,7 @@ This file is a self-contained summary of the model, quantifiers and proof. The [
 
 The shortcut Collatz map divides even integers by two and sends odd $n$ to $(3n+1)/2$. The conjecture says that the inverse generations of 1 contain every positive integer. Its two inverse steps from $v$ are $2v$ and, for $v=2\bmod 3$, $(2v-1)/3$.
 
-The capped model studied in [paper 215](https://rstation.ai/problems/collatz/papers/215) and [paper 241](https://rstation.ai/problems/collatz/papers/241) starts from a real height $0<y\le 1$ and a 3-adic root $z$. Haar probability $m_3$ gives each residue class modulo $3^n$ probability $3^{-n}$. The root is chosen once. The entire tree is then deterministic.
+We take the positive sign in [paper 215, §2](https://rstation.ai/problems/collatz/papers/215). That paper randomizes the height of a sink on $[2/3,1]$. Here we use the deterministic starting height $0<y\le1$ of [paper 241, §2](https://rstation.ai/problems/collatz/papers/241) and let it approach zero. Choose the root label $z$ once from Haar probability $m_3$ on the 3-adic integers. Each residue modulo $3^n$ has probability $3^{-n}$. Given $(y,z)$ the entire tree is deterministic.
 
 | Edge from $(Y,x)$ | Arithmetic test | Child |
 | --- | --- | --- |
@@ -27,11 +27,15 @@ B_n=\sum_{i=1}^n 3^{i-1}2^{-D_i},\qquad
 Y_n=y2^{D_n}3^{-n}.
 ```
 
-Arithmetic legality is $z\equiv B_n\bmod 3^n$. In the residue, negative powers of two use modular inversion. Let $T$ be the first $i\ge1$ with $Y_i>2/3$. The height immediately before that odd step is $3Y_i/2$, so this is precisely when the path first fails the ceiling test. The gap that causes the rejection is included.
+A word of length $n$ is legal when $z\equiv B_n\bmod 3^n$, with negative powers of two interpreted by modular inversion. Let $T$ be the first $i\ge1$ with $Y_i>2/3$. The height immediately before that odd step is $3Y_i/2$. Equality with the ceiling is allowed. Check only nonempty prefixes, including when $y>2/3$.
 
-A stopped word of $n$ gaps places its probability $2^{-D_n}$ uniformly on its legal cylinder, whose Haar measure is $3^{-n}$. Their sum is the first-exit density $R_y$ of integral one. The unrestricted compatible random residues $B_n\bmod 3^n$ define the ternary Syracuse law. Its density relative to Haar measure is denoted by $\rho$.
+Every retained path splits uniquely into completed blocks and a final run of doublings. For each legal word whose nonempty prefixes all satisfy $Y_i\le2/3$, count $1+\lfloor\log_2(1/Y_n)\rfloor$ vertices. Include the empty word with $Y_0=y$. This gives equation (2.2) of paper 241.
 
-The Lean definitions use words of natural numbers with each gap stored as $e_i-1$. As usual for real sums in Lean, a nonsummable series is assigned zero. The proof establishes the required summability. See [the definitions](analytic/RatioLimit/Analytic.lean), [exit probabilities](analytic/RatioLimit/PrefixExitSum.lean) and [simultaneous estimates](analytic/RatioLimit/Scale.lean).
+A legal exit word with $T=n$ contributes its probability $2^{-D_n}$ divided by the measure $3^{-n}$ of its cylinder. Thus its density contribution is $3^n2^{-D_n}=y/Y_n$ on that cylinder. Include the rejected final gap and every possible overshoot, as in [paper 308, just before §2](https://rstation.ai/problems/collatz/papers/308). The sum $R_y$ integrates to one. The unrestricted compatible random residues $B_n\bmod 3^n$ define the ternary Syracuse law, with density $\rho$.
+
+**Why the explicit sum matters.** At $y=1$ the event $R_1=1/2$ agrees almost everywhere with the class $5\bmod9$. The mean of $\rho$ on that class is $4/7$. Thus $R_1$ cannot be a conditional expectation of $\rho$ with respect to any sub-sigma-algebra on the Haar root space. The [calculation in §4 of the model audit](MODEL-AUDIT.md#4-a-caution-about-interpreting-the-front) concerns an auxiliary interpretation suggested in the discussion. The proof uses the stopped-word formula throughout.
+
+**Real sums and infinite trees.** [Lean](analytic/RatioLimit/Analytic.lean) stores the gaps in reverse order, each encoded as $e_i-1$. Its real sum of a nonsummable family is zero. At $z=-1$ an infinite path of odd edges keeps its label. Both literal sums are infinite. The [model audit, §3](MODEL-AUDIT.md#3-measures-domains-and-exceptional-sets) gives a direct argument that the two sums are finite together. In [Scale.lean](analytic/RatioLimit/Scale.lean), `RL.ae_counted` and `RL.ae_scale_summable` give a common full-measure set for all real $0<y\le1$. For the count, first intersect over dyadic starting heights, then use monotonicity. For the exits, group the contributions by their admitted parents.
 
 ## 3. Statements and quantifiers
 
@@ -43,7 +47,9 @@ Let $U=\mathbb Z_3^\times$ be the units and $\Phi_y(z)=yM(y,z)$. With $D_y^{\rm 
 \qquad (y\downarrow0).
 ```
 
-The second integral uses restricted Haar measure of total mass $2/3$. At a nonunit there is no legal odd edge and $R_y=0$. On a common full-measure set of units the denominator is positive for every $0<y\le1$.
+The first integral includes all roots. On nonunits $R_y=0$ and $M=1+\lfloor\log_2(1/y)\rfloor$, so their contribution is $yM/3\to0$. The second integral is over $U$ only. The simulation in [discussion 156](https://rstation.ai/r/collatz/posts/156) samples units and multiplies the conditional average by $2/3$, exactly $m_3(U)$. The theorem covers arbitrary positive real heights tending to zero. The [integrability theorem](analytic/RatioLimit/Unconditional.lean) justifies both integrals and [`simultaneous_bounds`](analytic/RatioLimit/Pathwise.lean) gives positivity of $R_y$ for all these scales on one full-measure subset of $U$.
+
+Use the exact constant `RL.cStar`. Since $R_y$ is nonnegative with integral one, replacing $c_{\ast}$ by a fixed $d$ changes the limiting absolute error to $|d-c_{\ast}|$ by the reverse triangle inequality. Decimal approximations are useful for numerical tests.
 
 The [`almost_sure` theorem](analytic/RatioLimit/Unconditional.lean) gives one density $\rho$ and a set of full Haar measure on which $\Phi_y\to c_{\ast}\rho$ and $R_y\to\rho$ along **all** real $y\downarrow0$. Almost every unit satisfies $\rho>0$ and hence $\Phi_y/R_y\to c_{\ast}$ and $M(y,z)\sim c_{\ast}\rho(z)/y$. The maximal theorems place the supremum over $0<y\le\delta$ inside the integral. The countable set of positive integers is Haar-null. This does not settle the conjecture at any specified integer.
 
@@ -57,6 +63,8 @@ The [`almost_sure` theorem](analytic/RatioLimit/Unconditional.lean) gives one de
 6. **Almost every root.** The stronger sum $\sum_{k\ge0}(k+1)b_k<\infty$ makes projection errors absolutely summable for almost every root along a prescribed sequence $0<y_n\le256^{-n}$. The first digits are controlled by the scalar limit and a geometric tail estimate. Intersect the full-measure sets over countably many grids. Between consecutive grid points $0<u\le v\le1$, use monotonicity of $M$ and the estimate $|R_u-R_v|\le3v(M(u,z)-M(v,z))$. This gives the full real limit. An integrable bound then gives maximal convergence. See [HighAE](analytic/RatioLimit/HighAE.lean), [LowAE](analytic/RatioLimit/LowAE.lean), [Grid](analytic/RatioLimit/Grid.lean) and [Pathwise](analytic/RatioLimit/Pathwise.lean).
 
 ## 5. Formal audit
+
+The [model audit](MODEL-AUDIT.md) checks the correspondence between the mathematical definitions and the formal statements. The [Python test](check_model.py) compares two enumerations through six odd steps, with complete even tails and exit weights. Its 22,599 cases give a finite check of the formulas. The formal replay below checks the exported proof terms.
 
 The names `TaoInput` and `WrenMean` denote propositions proved in this distribution. Lemmas ending in `_of_inputs` are intermediate reductions. The public theorems instantiate them with `tao_input` and `wren_mean`. Check the [final statements](analytic/RatioLimit/Unconditional.lean) before interpreting the [axiom report](analytic/verification.txt). A theorem can have an ordinary axiom report even when its statement still has unproved hypotheses.
 

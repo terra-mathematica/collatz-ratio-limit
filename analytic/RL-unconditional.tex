@@ -309,6 +309,22 @@ The factor $2^{-D_n}3^nY_n=y$ gives each vertex the right weight. For $2^h y\ge1
 Contributions ending before $n$ are equal on the three children of each parent cylinder. Longer words have the same first $n$ digits as their prefix. Sum their continuations first. An admitted prefix contributes $F_0(Y_n)-\ce$. If $T=n$, only the exit at $n$ remains and it contributes $-\ce$. This explains the zero extension and the test $T\ge n$.
 
 \lead{Scalar limit.} The proof below shows $F_0(t)\to\ce$ as $t\downarrow0$. Boundedness of $F_0$ follows from the mean estimate on page~\pageref{pg:3}. No rate of convergence is needed.
+
+\lead{Conditioning and first exit.} The stopping time $T$ depends on the
+gaps, whereas $P_n$ conditions on the root. To clarify the distinction
+raised by the 20:51 UTC comment of 6 December in the discussion
+of~\cite{WrenRL}, take $1/2<y\le1$ and put $Q=5+9\Z_3$.
+Then $\{R_y=1/2\}=Q$ up to a null set. Indeed, on the classes $0$ and $1$
+modulo three the exit sums are $0$ and $1$, respectively. On the class
+$2$ modulo three the gaps $3,5,\ldots$ contribute $1/2$. Gap one survives
+and its child contributes further exits precisely when its label is a unit,
+i.e.\ off $Q$ (see page~\pageref{int:exit}). If
+$R_y=\EE_{m_3}[\rho\mid\mathcal G]$ for some $\sigma$-algebra of root
+events, this level set would be $\mathcal G$-measurable up to a null set.
+The mean of $\rho$ on $Q$ would then be $1/2$, whereas it is $4/7$
+by~\cite[Theorem~2(a)]{Wren308}.
+
+
 \src{\ft{PrefixExitSum}, \ft{VolumeSum}, \ft{Tails}, \ft{HaarWords}, \ft{Projection}, \ft{Analytic}.}
 \clearpage
 \section{Why the scalar mean converges}

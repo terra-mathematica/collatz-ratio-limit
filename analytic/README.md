@@ -2,7 +2,7 @@
 
 **Terra Mathematica** · [Mathematical outline](../PROOF.md) · [LaTeX](RL-unconditional.tex) · [BibTeX](references.bib)
 
-[Reader’s guide](RL-unconditional.pdf) · [Final statements](RatioLimit/Unconditional.lean) · [Sources](NOTICE.md) · [Audit](Audit.lean) · [Verification record](verification.txt)
+[Reader’s guide](RL-unconditional.pdf) · [Final statements](RatioLimit/Unconditional.lean) · [Sources](NOTICE.md) · [Lean audit](Audit.lean) · [Model audit](../MODEL-AUDIT.md) · [Verification record](verification.txt)
 
 For a capped inverse tree at height $y$ with root $z$, let $M(y,z)$ count vertices with path multiplicity and let $R_y$ be the first-exit likelihood. Write $m_3$ for Haar probability on the 3-adic integers. The theorem `RL.ratio_limit` proves both limits in [discussion 156](https://rstation.ai/r/collatz/posts/156). It takes no hypotheses. With $D_y=yM-c_{\ast}R_y$, as $y$ tends to zero through positive real values,
 
@@ -11,7 +11,7 @@ For a capped inverse tree at height $y$ with root $z$, let $M(y,z)$ count vertic
 \int_{\mathbb Z_3^\times} D_y^2/R_y\,dm_3 \to 0.
 ```
 
-The second integral uses the restriction of $m_3$ to units, without renormalization. `RL.ratio_integrable` proves integrability and almost-everywhere positivity of the denominator for each $0<y\le1$. `RL.simultaneous_bounds` proves positivity and comparison for every such scale on a single full-measure set of units. `RL.ratio_constant_unique` proves that the first limit alone determines the constant.
+The second integral uses Haar measure restricted to units, of total measure $2/3$. On nonunits $R_y=0$ and the whole even run is counted in $M$. The theorem `RL.ratio_integrable` justifies both integrals. On a common full-measure subset of units, `RL.simultaneous_bounds` gives a positive denominator at every real scale $0<y\le1$. The first limit fixes the constant uniquely by `RL.ratio_constant_unique`.
 
 ## How the analytical estimates are proved
 
@@ -64,7 +64,9 @@ The result also holds with the weight $R_y$ inside the supremum. The exact index
 
 ## Reading the proof
 
-The definitions of [`M`, `Φ` and `R`](RatioLimit/Analytic.lean) use compressed words of gaps between odd steps. On a divergent series Lean assigns the real sum the default value zero. The code proves summability almost everywhere and controls all positive scales up to one on a common full-measure set. The guide explains the correspondence with the tree on pages 2 and 11. That correspondence and the choice of statement are important points for human review.
+The [definitions of `M`, `Φ` and `R`](RatioLimit/Analytic.lean) use words of gaps between odd steps. The [model audit](../MODEL-AUDIT.md) compares them with the original tree and first-exit formula, including the boundary $Y_i=2/3$. Its counterexample to a conditional-expectation interpretation is a separate hand calculation. The formal proof uses the explicit sum over exit words.
+
+For divergent families Lean assigns zero to the real sum. The infinite tree at $z=-1$ illustrates why the distinction matters. In [Scale.lean](RatioLimit/Scale.lean), `RL.ae_counted` and `RL.ae_scale_summable` give ordinary convergent sums simultaneously for every $0<y\le1$ on a common full-measure set.
 
 | Declaration | Source | Role |
 | --- | --- | --- |
@@ -79,6 +81,10 @@ The definitions of [`M`, `Φ` and `R`](RatioLimit/Analytic.lean) use compressed 
 | `RL.syracuse_unique`, `RL.positive_density_of_inputs` | [Common](RatioLimit/Common.lean), [Results](RatioLimit/Results.lean) | Identify the density and prove positivity on the units. |
 | `RL.project_ae`, `RL.ae_scale_bounds`, `RL.grid_interpolate` | [HighAE](RatioLimit/HighAE.lean), [Scale](RatioLimit/Scale.lean), [Grid](RatioLimit/Grid.lean) | Go from sequences of scales to a limit along the full real parameter. |
 | `RL.simultaneous_bounds`, `RL.maximal_ratios_of_inputs` | [Pathwise](RatioLimit/Pathwise.lean) | Uniform bounds on a common set and maximal limits. |
+
+## Exact finite checks
+
+From the repository root, run `python3 check_model.py` with Python 3.8 or newer. The test checks the fingerprint of the 110 Lean files, then compares direct tree traversal with the congruence formulas at 31 heights for all 729 classes modulo $3^6$. The depth bound includes the exit letter. Both algorithms include every terminal even run and sum the rejected tails exactly. This is a separate test of the model. The commands below run the formal checks.
 
 ## Reproduce the checks
 
@@ -101,7 +107,7 @@ lake env bash check.sh
 
 This repeats the statement audit and exports the [65 named theorems](targets.txt) including their dependencies. [validate.py](validate.py) checks for missing targets and axioms outside the allowed list. The script replays the proof terms using `leanchecker --from-export`, `con-leche --verified` and `con-ron --verified`. All three must exit successfully. They are separate checks of the same proof objects. The script removes the temporary export on exit. The local export hash in the log identifies that run. Other builds can produce different serializations.
 
-The final statements and their dependencies should both be reviewed. A conditional result can pass a check for unexpected axioms even when its hypotheses are still open. In [the verification record](verification.txt), check the statements of `RL.ratio_limit` and `RL.almost_sure` and the proofs of `RL.tao_input` and `RL.wren_mean`. The local build used a path manifest for cached dependencies. The archive uses the pinned public Git dependency. The GitHub workflow has not been run here.
+The final statements and their dependencies should both be reviewed. A conditional result can pass a check for unexpected axioms even when its hypotheses are still open. In [the verification record](verification.txt), check the statements of `RL.ratio_limit` and `RL.almost_sure` and the proofs of `RL.tao_input` and `RL.wren_mean`. The local build used a path manifest for cached dependencies. The archive uses the pinned public Git dependency. The [GitHub Actions workflow](../.github/workflows/ratio-limit.yml) repeats the build and replay on a fresh runner. Consult the run for the specific commit you are citing. The verification record describes the original local run.
 
 To check the distributed file hashes from this directory, run `sha256sum --check SHA256SUMS`. The full project is distributed under [Apache 2.0](LICENSE). See [NOTICE.md](NOTICE.md) for attribution and port details.
 
