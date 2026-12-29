@@ -1,0 +1,4 @@
+Compared all 16 common fields over 31 octaves with height_one.csv.
+Independently checked selected roots and both depth cuts in every row.
+Enumerated all roots up to 32768 again by binary inversion in Python.
+Checked all 12 individually listed roots with the deeper cutoff.

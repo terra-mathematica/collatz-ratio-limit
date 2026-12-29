@@ -1,0 +1,3 @@
+Forward, inverse binary and gap records agree for every root 1..4096.
+First-exit masses and census fields checked for octaves 0..12.
+Binary and gap counts, maximum age and exact R agree in 62 selected rows.

@@ -1,0 +1,1 @@
+Forward single-tree selection and independent gap counts agree on all 30 dyadic intervals.

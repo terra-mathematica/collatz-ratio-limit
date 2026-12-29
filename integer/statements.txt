@@ -1,0 +1,237 @@
+def RL.M : ℝ → ℤ_[3] → ℝ :=
+fun y z =>
+  ∑' (w : List ℕ),
+    if RL.res3 w.length z = RL.offset w.length w ∧ RL.survives y w then ↑(RL.runLength (RL.height y w)) else 0
+def RL.R : ℝ → ℤ_[3] → ℝ :=
+fun y => RL.density (RL.exit y)
+def RL.exit : ℝ → List ℕ → ℝ :=
+fun y w => if w ≠ [] ∧ RL.passing y w.length w ∧ 2 / 3 < RL.height y w then RL.weight w else 0
+def RL.survives : ℝ → List ℕ → Prop :=
+fun y w => RL.passing y (w.length + 1) w
+def RL.runLength : ℝ → ℕ :=
+fun y => if h : ∃ k, 1 < 2 ^ k * y then Nat.find h else 0
+def RL.syracuse : (n : ℕ) → ZMod (3 ^ n) → ℝ :=
+fun n x => ∑' (w : List ℕ), if w.length = n ∧ RL.offset n w = x then RL.weight w else 0
+def IntegerRoots.Gap.digit : ℤ_[3] → ℕ → ℝ :=
+fun z k => 3 ^ k * RL.syracuse k (RL.res3 k z)
+def IntegerRoots.trace : ℕ → ℝ :=
+fun n => Filter.atTop.limUnder (IntegerRoots.Gap.digit ↑n)
+def IntegerRoots.PositiveGapAudit.X : (k : ℕ) → List ℕ+ → ZMod (3 ^ k) :=
+fun k A => ∑ i ∈ Finset.range A.length, 3 ^ i * 2⁻¹ ^ IntegerRoots.PositiveGapAudit.S A (i + 1)
+def IntegerRoots.PositiveGapAudit.accepted : ℝ → List ℕ+ → Prop :=
+fun y A => ∀ (j : ℕ), 1 ≤ j → j ≤ A.length → IntegerRoots.PositiveGapAudit.H y A j ≤ 2 / 3
+def IntegerRoots.PositiveGapAudit.firstRejection : ℝ → List ℕ+ → Prop :=
+fun y A =>
+  0 < A.length ∧
+    (∀ (j : ℕ), 1 ≤ j → j < A.length → IntegerRoots.PositiveGapAudit.H y A j ≤ 2 / 3) ∧
+      2 / 3 < IntegerRoots.PositiveGapAudit.H y A A.length
+def IntegerRoots.Gap.T : ℕ → ℕ :=
+fun x => if x % 2 = 1 then (3 * x + 1) / 2 else x / 2
+def IntegerRoots.Gap.Uniform.BoundedOrbits : Prop :=
+∀ (x : ℕ), 0 < x → ∃ B, ∀ (t : ℕ), IntegerRoots.Gap.T^[t] x ≤ B
+def IntegerRoots.Gap.Uniform.recordAt : ℕ → ℕ → Prop :=
+fun x t => ∀ i ≤ t, 3 ^ IntegerRoots.Gap.Mix.oddCount x i * 2 ^ t ≤ 3 ^ IntegerRoots.Gap.Mix.oddCount x t * 2 ^ i
+def IntegerRoots.Gap.Uniform.starts : ℕ → Finset ℕ :=
+fun n => {x ∈ Finset.Icc 1 n | ∃ t < n, IntegerRoots.Gap.T^[t] x = n ∧ IntegerRoots.Gap.Uniform.recordAt x t}
+def IntegerRoots.Gap.Uniform.candidate3 : ℕ → Prop :=
+fun n => IntegerRoots.Gap.Uniform.deep n (3 * Nat.clog 2 n)
+def IntegerRoots.Gap.Uniform.deep : ℕ → ℕ → Prop :=
+fun n t =>
+  IntegerRoots.Gap.Uniform.pair n ∧
+    ∃ x ∈ Finset.Icc 1 n, IntegerRoots.Gap.T^[t] x = n ∧ IntegerRoots.Gap.Uniform.recordAt x t
+def IntegerRoots.Gap.Uniform.maxRoots : ℕ → Finset ℕ :=
+fun Y => Finset.filter (IntegerRoots.Gap.Uniform.lastRecord Y) (Finset.Ioc Y (2 * Y))
+def IntegerRoots.Gap.Uniform.commonPairs : ℕ → Finset (ℕ × ℕ) :=
+fun Y => (Finset.Ioc Y (2 * Y)).biUnion fun n => IntegerRoots.Gap.Uniform.starts n ×ˢ IntegerRoots.Gap.Uniform.starts n
+def IntegerRoots.Gap.Uniform.destinations : ℕ → ℕ → Finset ℕ :=
+fun Y x => {n ∈ Finset.Ioc Y (2 * Y) | x ∈ IntegerRoots.Gap.Uniform.starts n}
+def IntegerRoots.Gap.Uniform.eligible : ℕ → Finset ℕ :=
+fun Y => {x ∈ Finset.Icc 1 (2 * Y) | (IntegerRoots.Gap.Uniform.destinations Y x).Nonempty}
+def IntegerRoots.Gap.Uniform.pickStart : ℕ → ℕ :=
+fun Y => if h : (IntegerRoots.Gap.Uniform.eligible Y).Nonempty then (IntegerRoots.Gap.Uniform.eligible Y).min' h else 0
+def IntegerRoots.Gap.Uniform.pickRoot : ℕ → ℕ :=
+fun Y =>
+  have D := IntegerRoots.Gap.Uniform.destinations Y (IntegerRoots.Gap.Uniform.pickStart Y);
+  if h : D.Nonempty then D.max' h else Y + 1
+def IntegerRoots.OrbitAudit.C : ℕ → ℕ :=
+fun n => if n % 2 = 0 then n / 2 else 3 * n + 1
+def IntegerRoots.OrbitAudit.OrdinaryBounded : Prop :=
+∀ (n : ℕ), 0 < n → ∃ b, ∀ (k : ℕ), IntegerRoots.OrbitAudit.C^[k] n ≤ b
+def IntegerRoots.OrbitAudit.visits : ℕ → ℕ → Prop :=
+fun x n =>
+  ∃ t,
+    IntegerRoots.Gap.T^[t] x = n ∧
+      ∀ i ≤ t, 3 ^ IntegerRoots.OrbitAudit.p x i * 2 ^ t ≤ 3 ^ IntegerRoots.OrbitAudit.p x t * 2 ^ i
+IntegerRoots.comparison : ∀ (n : ℕ),
+  n % 3 ≠ 0 →
+    ∀ {y : ℝ},
+      0 < y →
+        y ≤ 1 → 0 < RL.R y ↑n ∧ 0 < y * RL.M y ↑n ∧ RL.R y ↑n ≤ 2 * (y * RL.M y ↑n) ∧ y * RL.M y ↑n ≤ 40 * RL.R y ↑n
+IntegerRoots.Gap.Mix.joint_formula : ∀ (n l : ℕ) (z : IntegerRoots.Gap.Mix.Trit n),
+  IntegerRoots.Gap.Mix.joint n l z =
+    ∑ w ∈ RL.prefixBox n l,
+      if
+          (IntegerRoots.Gap.Mix.positiveGaps w).sum = l ∧
+            ∑ i ∈ Finset.range n, 3 ^ i * 2⁻¹ ^ (List.take (i + 1) (IntegerRoots.Gap.Mix.positiveGaps w)).sum = z then
+        (List.map (fun a => (1 / 2) ^ a) (IntegerRoots.Gap.Mix.positiveGaps w)).prod
+      else 0
+IntegerRoots.Gap.Mix.rstation_five : ∀ (B : ℝ),
+  0 < B →
+    ∃ C,
+      0 ≤ C ∧
+        ∀ (m d : ℕ),
+          1 ≤ m →
+            (∀ (l : ℕ) (z : IntegerRoots.Gap.Mix.Trit (m + d)), 0 ≤ IntegerRoots.Gap.Mix.joint (m + d) l z) ∧
+              HasSum (fun l => ∑ z, IntegerRoots.Gap.Mix.joint (m + d) l z) 1 ∧
+                (∀ (l : ℕ) (z : IntegerRoots.Gap.Mix.Trit (m + d)), 0 ≤ IntegerRoots.Gap.Mix.shifted m d l z) ∧
+                  HasSum (fun l => ∑ z, IntegerRoots.Gap.Mix.shifted m d l z) 1 ∧
+                    (Summable fun l =>
+                        ∑ z, |IntegerRoots.Gap.Mix.joint (m + d) l z - IntegerRoots.Gap.Mix.shifted m d l z|) ∧
+                      ∑' (l : ℕ), ∑ z, |IntegerRoots.Gap.Mix.joint (m + d) l z - IntegerRoots.Gap.Mix.shifted m d l z| ≤
+                        C / ↑m ^ B
+IntegerRoots.Gap.Floor.digit_density_floor : ∃ b,
+  0 < b ∧
+    (∀ (k : ℕ), ∀ z ∈ RL.units3, b ≤ IntegerRoots.Gap.digit z k) ∧
+      ∀ (ρ : ℤ_[3] → ℝ), RL.SyracuseDensity ρ → ∀ᵐ (z : ℤ_[3]) ∂RL.m3.restrict RL.units3, b ≤ ρ z
+@IntegerRoots.integer_limits : ∀ {n : ℕ},
+  0 < n →
+    Filter.Tendsto (IntegerRoots.Gap.digit ↑n) Filter.atTop (nhds (IntegerRoots.trace n)) ∧
+      Filter.Tendsto (fun y => RL.R y ↑n) (nhdsWithin 0 (Set.Ioi 0)) (nhds (IntegerRoots.trace n)) ∧
+        Filter.Tendsto (fun y => y * RL.M y ↑n) (nhdsWithin 0 (Set.Ioi 0)) (nhds (RL.cStar * IntegerRoots.trace n))
+IntegerRoots.integer_trace_floor : ∃ b, 0 < b ∧ ∀ (n : ℕ), n % 3 ≠ 0 → b ≤ IntegerRoots.trace n
+@IntegerRoots.integer_nonunit : ∀ {n : ℕ},
+  0 < n → n % 3 = 0 → IntegerRoots.trace n = 0 ∧ ∀ (y : ℝ), RL.M y ↑n = ↑(RL.runLength y) ∧ RL.R y ↑n = 0
+@IntegerRoots.integer_trace_variation : ∀ {n : ℕ},
+  0 < n → Summable fun k => |IntegerRoots.Gap.digit (↑n) (k + 1) - IntegerRoots.Gap.digit (↑n) k|
+@IntegerRoots.integer_ratio_limit : ∀ {n : ℕ},
+  n % 3 ≠ 0 → Filter.Tendsto (fun y => y * RL.M y ↑n / RL.R y ↑n) (nhdsWithin 0 (Set.Ioi 0)) (nhds RL.cStar)
+@IntegerRoots.integer_equivalent : ∀ {n : ℕ},
+  n % 3 ≠ 0 →
+    Asymptotics.IsEquivalent (nhdsWithin 0 (Set.Ioi 0)) (fun y => RL.M y ↑n) fun y =>
+      RL.cStar * IntegerRoots.trace n / y
+@IntegerRoots.integer_changing_scale : ∀ {n : ℕ},
+  n % 3 ≠ 0 →
+    ∀ {u : ℝ → ℝ} {l : ℝ},
+      0 < l →
+        Filter.Tendsto u (nhdsWithin 0 (Set.Ioi 0)) (nhds l) →
+          Filter.Tendsto (fun y => RL.M (u y * y) ↑n / RL.M y ↑n) (nhdsWithin 0 (Set.Ioi 0)) (nhds (1 / l))
+IntegerRoots.ratio_at_one : Filter.Tendsto (fun y => y * RL.M y ↑1 / RL.R y ↑1) (nhdsWithin 0 (Set.Ioi 0))
+  (nhds RL.cStar)
+IntegerRoots.Gap.Uniform.bounded_iff : IntegerRoots.Gap.Uniform.BoundedOrbits ↔
+  Filter.Tendsto (fun n => RL.M 1 ↑n / ↑n) Filter.atTop (nhds 0)
+IntegerRoots.Gap.Uniform.ceiling_error : Filter.Tendsto (fun n => (RL.M 1 ↑n - RL.cStar * RL.R 1 ↑n) / ↑n) Filter.atTop
+  (nhds 0)
+IntegerRoots.Gap.Uniform.bounded_iff_watch_exit : IntegerRoots.Gap.Uniform.BoundedOrbits ↔
+  IntegerRoots.Gap.Uniform.SmallOn IntegerRoots.Gap.Uniform.watch fun n => RL.R 1 ↑n
+IntegerRoots.Gap.Uniform.watch_sparse : ∀ (a : ℕ),
+  ↑(Finset.filter IntegerRoots.Gap.Uniform.watch (Finset.Ioc (2 ^ (a - 1)) (2 ^ a))).card ≤ 2 ^ a * (31 / 32) ^ a
+@IntegerRoots.Gap.Uniform.count_starts : ∀ {n : ℕ}, 0 < n → RL.M 1 ↑n = ↑(IntegerRoots.Gap.Uniform.starts n).card
+@IntegerRoots.Gap.Uniform.off_candidate3 : ∀ {n : ℕ},
+  0 < n → ¬IntegerRoots.Gap.Uniform.candidate3 n → RL.M 1 ↑n ^ 32 ≤ 7200 ^ 32 * ↑n ^ 31
+IntegerRoots.Gap.Uniform.bounded_iff_candidate3 : IntegerRoots.Gap.Uniform.BoundedOrbits ↔
+  ∀ (k : ℕ),
+    0 < k →
+      ∃ N, ∀ (n : ℕ), N ≤ n → IntegerRoots.Gap.Uniform.candidate3 n → k * (IntegerRoots.Gap.Uniform.starts n).card < n
+@IntegerRoots.Gap.Uniform.escaped_interval : ∀ {x : ℕ},
+  0 < x →
+    x % 2 = 1 →
+      x % 3 ≠ 0 →
+        IntegerRoots.Gap.Uniform.Escapes x →
+          ∃ c,
+            0 < c ∧
+              ∀ (q : ℝ),
+                3 / 2 < q →
+                  ∀ (ε : ℝ),
+                    0 < ε →
+                      ∀ᶠ (Y : ℝ) in Filter.atTop,
+                        ∃ t n,
+                          IntegerRoots.Gap.T^[t] x = n ∧
+                            IntegerRoots.Gap.Uniform.recordAt x t ∧
+                              Y < ↑n ∧
+                                ↑n ≤ q * Y ∧
+                                  IntegerRoots.Gap.Uniform.candidate3 n ∧
+                                    c * ↑n < RL.M 1 ↑n ∧ |RL.M 1 ↑n / RL.R 1 ↑n - RL.cStar| < ε
+IntegerRoots.Gap.Uniform.bounded_iff_integer_octaves : IntegerRoots.Gap.Uniform.BoundedOrbits ↔
+  ∀ (k : ℕ),
+    0 < k →
+      ∀ (B : ℕ),
+        ∃ Y,
+          B ≤ Y ∧
+            ∀ (n : ℕ),
+              Y < n →
+                n ≤ 2 * Y → IntegerRoots.Gap.Uniform.candidate3 n → k * (IntegerRoots.Gap.Uniform.starts n).card < n
+IntegerRoots.Gap.Uniform.commonPairs_card : ∀ (Y : ℕ),
+  (IntegerRoots.Gap.Uniform.commonPairs Y).card =
+    IntegerRoots.Gap.Uniform.pairCount (IntegerRoots.Gap.Uniform.maxRoots Y)
+IntegerRoots.Gap.Uniform.bounded_iff_commonPairs_limit : IntegerRoots.Gap.Uniform.BoundedOrbits ↔
+  Filter.Tendsto (fun Y => ↑(IntegerRoots.Gap.Uniform.commonPairs Y).card / ↑Y ^ 2) Filter.atTop (nhds 0)
+IntegerRoots.Gap.Uniform.bounded_iff_deep_pairs_limit : IntegerRoots.Gap.Uniform.BoundedOrbits ↔
+  Filter.Tendsto (fun Y => ↑(IntegerRoots.Gap.Uniform.pairCount (IntegerRoots.Gap.Uniform.deepRoots Y)) / ↑Y ^ 2)
+    Filter.atTop (nhds 0)
+@IntegerRoots.Gap.Uniform.pick_spec : ∀ {Y : ℕ},
+  0 < Y →
+    IntegerRoots.Gap.Uniform.pickRoot Y ∈ IntegerRoots.Gap.Uniform.maxRoots Y ∧
+      IntegerRoots.Gap.Uniform.pickStart Y ∈ IntegerRoots.Gap.Uniform.starts (IntegerRoots.Gap.Uniform.pickRoot Y) ∧
+        ∀ x ∈ IntegerRoots.Gap.Uniform.starts (IntegerRoots.Gap.Uniform.pickRoot Y),
+          IntegerRoots.Gap.Uniform.pickStart Y ≤ x
+IntegerRoots.Gap.Uniform.pick_stabilizes : ¬IntegerRoots.Gap.Uniform.BoundedOrbits →
+  ∃ x,
+    0 < x ∧
+      IntegerRoots.Gap.Uniform.Escapes x ∧
+        (∀ (y : ℕ), 0 < y → IntegerRoots.Gap.Uniform.Escapes y → x ≤ y) ∧
+          ∀ᶠ (Y : ℕ) in Filter.atTop, IntegerRoots.Gap.Uniform.pickStart Y = x
+@IntegerRoots.Gap.Uniform.all_record_mass : ∀ {x : ℕ},
+  0 < x →
+    IntegerRoots.Gap.Uniform.Escapes x →
+      ∃ c, 0 < c ∧ ∀ᶠ (n : ℕ) in Filter.atTop, x ∈ IntegerRoots.Gap.Uniform.starts n → c * ↑n < RL.M 1 ↑n
+IntegerRoots.Gap.Uniform.escape_selected : ¬IntegerRoots.Gap.Uniform.BoundedOrbits →
+  ∃ c,
+    0 < c ∧
+      ∀ᶠ (Y : ℕ) in Filter.atTop,
+        IntegerRoots.Gap.Uniform.candidate3 (IntegerRoots.Gap.Uniform.pickRoot Y) ∧
+          c * ↑(IntegerRoots.Gap.Uniform.pickRoot Y) < RL.M 1 ↑(IntegerRoots.Gap.Uniform.pickRoot Y)
+IntegerRoots.Gap.Uniform.bounded_iff_pick : IntegerRoots.Gap.Uniform.BoundedOrbits ↔
+  Filter.Tendsto
+    (fun Y =>
+      ↑(IntegerRoots.Gap.Uniform.starts (IntegerRoots.Gap.Uniform.pickRoot Y)).card /
+        ↑(IntegerRoots.Gap.Uniform.pickRoot Y))
+    Filter.atTop (nhds 0)
+@IntegerRoots.OrbitAudit.literal_count : ∀ {n : ℕ},
+  0 < n → RL.M 1 ↑n = ↑{x ∈ Finset.Icc 1 n | IntegerRoots.OrbitAudit.visits x n}.card
+IntegerRoots.OrbitAudit.ordinary_iff_mass : IntegerRoots.OrbitAudit.OrdinaryBounded ↔
+  Filter.Tendsto (fun n => RL.M 1 ↑n / ↑n) Filter.atTop (nhds 0)
+IntegerRoots.OrbitAudit.ordinary_iff_exit : IntegerRoots.OrbitAudit.OrdinaryBounded ↔
+  Filter.Tendsto (fun n => RL.R 1 ↑n / ↑n) Filter.atTop (nhds 0)
+IntegerRoots.OrbitAudit.ordinary_iff_one_tree : IntegerRoots.OrbitAudit.OrdinaryBounded ↔
+  ∀ (k : ℕ),
+    0 < k →
+      ∀ (B : ℕ),
+        ∃ Y,
+          B ≤ Y ∧
+            k * (IntegerRoots.Gap.Uniform.starts (IntegerRoots.Gap.Uniform.pickRoot Y)).card <
+              IntegerRoots.Gap.Uniform.pickRoot Y
+IntegerRoots.OrbitAudit.ordinary_iff_pairs : IntegerRoots.OrbitAudit.OrdinaryBounded ↔
+  ∀ (k : ℕ), 0 < k → ∀ (B : ℕ), ∃ Y, B ≤ Y ∧ k * (IntegerRoots.Gap.Uniform.commonPairs Y).card < Y ^ 2
+IntegerRoots.PositiveGapAudit.digit_hasSum : ∀ (n k : ℕ),
+  HasSum
+    (fun A =>
+      if A.length = k ∧ IntegerRoots.PositiveGapAudit.X k A = ↑n then 3 ^ k * IntegerRoots.PositiveGapAudit.probWord A
+      else 0)
+    (IntegerRoots.Gap.digit (↑n) k)
+IntegerRoots.PositiveGapAudit.exit_hasSum : ∀ (n : ℕ) {y : ℝ},
+  0 < y →
+    HasSum
+      (fun A =>
+        if IntegerRoots.PositiveGapAudit.legalAt n A ∧ IntegerRoots.PositiveGapAudit.firstRejection y A then
+          3 ^ A.length * IntegerRoots.PositiveGapAudit.probWord A
+        else 0)
+      (RL.R y ↑n)
+IntegerRoots.PositiveGapAudit.count_hasSum : ∀ (n : ℕ) {y : ℝ},
+  0 < y →
+    y ≤ 1 →
+      HasSum
+        (fun A =>
+          if IntegerRoots.PositiveGapAudit.legalAt n A ∧ IntegerRoots.PositiveGapAudit.accepted y A then
+            ↑(RL.runLength (IntegerRoots.PositiveGapAudit.H y A A.length))
+          else 0)
+        (RL.M y ↑n)

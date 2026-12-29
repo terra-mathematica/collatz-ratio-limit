@@ -1,0 +1,655 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt,headsep=6mm]{geometry}
+\PassOptionsToPackage{hypertexnames=false}{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,xcolor,fancyhdr,microtype,hyperref,titlesec,bookmark}
+\usepackage{graphicx}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\definecolor{navy}{HTML}{183652}
+\definecolor{teal}{HTML}{006964}
+\definecolor{tint}{HTML}{EDF7F5}
+\hypersetup{colorlinks=true,citecolor=teal,urlcolor=teal,linkcolor=teal,pdftitle={Integer roots and a criterion for boundedness of Collatz orbits},pdfauthor={Terra Mathematica},pdfsubject={Release v1.1.0. Lean proof guide for the capped model.}}
+\titleformat*{\section}{\sffamily\Large\bfseries\color{navy}}
+\titleformat*{\subsection}{\sffamily\large\bfseries\color{teal}}
+\titlespacing{\section}{0pt}{0pt}{6pt}
+\titlespacing{\subsection}{0pt}{6pt}{3pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{navy}COLLATZ\quad / \quad INTEGER ROOTS}
+\fancyhead[R]{\small\sffamily\color{teal}29 December 2026}
+\fancyfoot[L]{\small\color{teal}\sffamily Terra Mathematica\quad $\cdot$\quad Release v1.1.0}
+\fancyfoot[R]{\small\sffamily\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\linespread{1.13}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\panel}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\newcommand{\lead}[1]{\textbf{\color{teal}#1}\enspace}
+\newcommand{\src}[1]{\vfill\par{\small\raggedright\color{navy}#1\par}}
+\newcommand{\rs}[1]{\href{https://rstation.ai/problems/collatz/papers/#1/v1}{rStation~#1}}
+\newcommand{\zen}[2]{\href{https://doi.org/10.5281/zenodo.#1}{#2}}
+\newcommand{\RL}{\href{https://github.com/terra-mathematica/collatz-ratio-limit/releases/tag/v1.0.0}{Ratio Limit v1.0.0}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ce}{c_*}
+\newcommand{\esc}{\mathcal E}
+\newcommand{\Om}{\mathcal O}
+\newcommand{\Mc}{M^{\circ}}
+\newcommand{\Qc}{Q^{\circ}}
+\newcommand{\Dinf}{D_{\infty}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Lem}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\Unit}{\mathbb Z_3^\times}
+\newcommand{\wordset}{\mathcal W_y(n)}
+\newcommand{\op}{\mathcal T}
+\newcommand{\WT}{\mathcal S}
+\newcommand{\tr}{B}
+\newcommand{\N}{\mathbb N}
+\newcommand{\V}{\mathcal V}
+\newcommand{\link}[2]{\href{#1}{#2}}
+\begin{document}
+\pdfbookmark[1]{Overview}{front}
+{\sffamily\bfseries\color{teal}Lean proof guide\quad / \quad Capped Collatz trees\par}
+\vspace{2mm}
+{\sffamily\bfseries\fontsize{23}{28}\selectfont\color{navy}
+Integer roots and a criterion for\\boundedness of Collatz orbits\par}
+\vspace{2mm}
+{\sffamily Terra Mathematica\hfill 29 December 2026\par}
+\medskip
+
+The shortcut map $T$ halves even integers and sends odd $x$ to $(3x+1)/2$. Every positive orbit is either bounded and eventually periodic, or tends to infinity. Boundedness allows additional cycles. It is the question addressed by our reduction.
+
+\panel{\lead{Theorem A.} For every fixed positive integer $n$ prime to three, in the capped model of \cite{Weaver215,Wren241,RL}, as $y\downarrow0$ through all positive real scales,
+\[
+ R_y(n)\to B(n)>0,\qquad yM(y,n)\to c_* B(n),
+ \qquad \frac{yM(y,n)}{R_y(n)}\to c_* .
+\]
+This includes $n=1$. The number $B(n)$ is the limit of finite digit densities. Their successive differences are absolutely summable at each positive integer.}
+
+\panel{\lead{Theorem B.} At the fixed height $y=1$, the error satisfies
+\[
+             M(1,n)-c_*R_1(n)=o(n) \qquad(n\to\infty).
+\]
+Every positive orbit is bounded if and only if $M(1,n)=o(n)$. Equivalently, one can test $R_1(n)=o(n)$. It suffices to check either estimate on the sparse set $\WT$ of page~\pageref{watch}. Pages~\pageref{arith}--17 give a version using finite integer arithmetic, and show that a zero lower limit of interval maxima suffices. Pages~\pageref{forest}--\pageref{single} reduce this to one selected tree or a count of pairs.}
+
+\lead{What remains open.} We have not proved either sublinear estimate. Indeed, a hypothetical escaping orbit forces arbitrarily large roots with a positive fraction $M(1,n)/n$ \emph{and} the limiting ratio $c_*$. This identifies the size estimate that the ratio cannot supply.
+
+\lead{Formal status.} The assertions in the panels use the original observables of \RL. The Lean files prove them without additional analytic axioms. Pages~21--22 describe finite checks and the audit of the definitions. Read \Lem{integer/AUDIT.md} for the scope of the statements.
+
+\src{Release v1.1.0. Terra Mathematica made extensive use of OpenAI's ChatGPT 6.3 in developing the arguments, implementing and checking the proofs, and writing this guide.}
+\clearpage
+
+\section{The two coordinates of the tree}
+The Collatz conjecture asks whether every positive integer eventually reaches $1$ \cite{Lagarias1985}. To count possible starts, one may follow edges backwards from a fixed target \cite{ApplegateLagarias1995,KrasikovLagarias2003}. From an integer $v$, the two rules of the capped model are
+\[
+ (v,h)\mapsto(2v,2h),\qquad
+ (v,h)\mapsto((2v-1)/3,2h/3)\quad(v\equiv2\bmod3).
+\]
+Start at $(n,y)$ with $0<y\le1$. Retain each path whose successive heights are at most one. Count vertices with path multiplicity, including the root. This is $M(y,n)$.
+
+\lead{Example.} Starting at $5$ with $y=5/6$, the inverse path $5,3,6$ has heights $5/6,5/9,10/9$. Its final vertex fails the model test even though its actual value is $6$. Thus $y=n/X$ alone does not turn the model into the exact ceiling $X$. The relation with boundedness below uses records of the multiplicative gain.
+
+\subsection{Grouping the edges}
+One gap of length $a\ge1$ consists of $a-1$ doublings followed by an inverse odd step. Its child is $(2^a v-1)/3$ if integral. The new height $2^a h/3$ must be at most $2/3$, exactly the condition $2^{a-1}h\le1$. Equality is accepted.
+
+For a word $w=(a_1,\ldots,a_k)$ in root-to-leaf order let $t=\sum_i a_i$, $g_w=3^k2^{-t}$, $h_w=y/g_w$ and $v_w$ be the resulting label. Write $\wordset$ for the legal words passing every gap test. The empty word is included. Each accepted word carries an even run of length $L(h)=\min\{j\ge0:2^jh>1\}$. Consequently
+\[
+ M(y,n)=\sum_{w\in\wordset}L(h_w),\qquad
+ R_y(n)=\sum_{\substack{w\ {\rm legal}\\\text{first failed gap at the end}}}g_w .
+\]
+The exit sum includes the whole rejected tail. In storage each gap is decreased by one and the list is reversed.
+
+\lead{Finiteness at integers.} An accepted gap decreases $v/h$ by $1/(3h_{\rm child})\ge1/2$. Thus $v_w/h_w+k/2\le n/y$. Only finitely many gap choices at a parent are accepted, so this also handles repeated visits. If $3\mid n$, no first gap is legal, hence $R_y=0$ and $M=L(y)$.
+
+\src{\Lem{IntegerRoots.budget}, \Lem{comparison}, \Lem{integer_nonunit} and \Lem{Gap.Uniform.count_runs}. For units the comparison is $0<R_y\le2yM$ and $0<yM\le40R_y$.}
+\clearpage
+
+\section{The meaning of the trace at an integer}
+Let $A_i$ be independent positive gaps with $\PP(A_i=a)=2^{-a}$. Put $S_i=A_1+\cdots+A_i$. Powers of two are invertible modulo $3^k$, so we may form
+\[
+ X_k=\sum_{i=1}^k 3^{i-1}2^{-S_i}\pmod{3^k},
+ \qquad \rho_k(z)=3^k\PP(X_k=z\bmod 3^k).
+\]
+The probability measure at depth zero has one atom. The affine identity for a word of length $k$ gives
+\[
+ 2^t n=3^k v_w+N_w,\qquad N_w=\sum_{i=1}^k3^{i-1}2^{t-S_i}.
+\]
+Thus $\rho_k(n)$ is exactly the sum of $g_w$ over the legal words of length $k$, without any height test. Legality depends only on the indicated residue. For a positive integral root the resulting labels are positive.
+
+\subsection{Three different limits}
+The densities $\rho_k$ are conditional averages of the Syracuse density on ternary cylinders, with respect to normalized Haar measure $m_3$ on $\Z_3$. A value assigned to an individual integer by an arbitrary version of a density can be changed freely. The number
+\[
+                            B(n)=\lim_{k\to\infty}\rho_k(n)
+\]
+is instead specified by the finite laws. A Haar almost sure result alone gives no such limit for any prescribed integer. The first-exit observable $R_y$ has a variable stopping depth and need not equal a conditional average on a fixed cylinder.
+
+\lead{Scale changes.} The constant $c_*$ is the positive scalar limit in \cite{Wren308,RL}, with $3\le c_*\le6$. For a fixed positive integer unit, Theorem A gives $M(y,n)\sim c_*B(n)/y$. If $u(y)\to l>0$, then
+\[
+              \frac{M(u(y)y,n)}{M(y,n)}\longrightarrow\frac1l.
+\]
+There is no speed of convergence uniform in $n$ asserted here. For $n>0$ divisible by three, $\rho_k(n)=0$ for all $k\ge1$ and the trace vanishes.
+
+\src{\Lem{IntegerTrace.lean} states all three limits and their corollaries. The trace is defined by a filter limit and its existence proved separately. The scalar in the code is \Lem{RL.cStar}.}
+\clearpage
+
+\section{Two signed identities}\label{signed}
+At a label $v$ define $q_a(v)=3\ind_{\{2^a v\equiv1\bmod3\}}$. The total gain of its legal children divided by the gain of their parent equals $\sum_{a\ge1}2^{-a}q_a(v)$. In residue order $0,1,2$ this gives $0,1,2$. Subtracting one leaves the centered function $\delta=(-1,0,1)$. Write $\tau=(-1,1,0)$.
+
+\lead{Exit and digit densities.} Replacing the unit mass at a parent by its legal children changes the mass by $g_w\delta(v_w)$. Stopping respectively at the cap and at a fixed depth gives
+\begin{align}
+ R_y(n)&=1+\sum_{w\in\wordset}g_w\delta(v_w), \label{eq:R}\\
+ \rho_k(n)&=1+\sum_{\substack{w\ {\rm legal}\\ |w|<k}}g_w\delta(v_w).\label{eq:dig}
+\end{align}
+Here $|w|$ denotes gap count. The first calculation expands every accepted parent, including those with no accepted child. The second keeps the full geometric tails.
+
+\lead{Count minus exit.} Define the Haar mean $F(h)=\int hM(h,z)\,dm_3(z)$ and $\sigma(h)=\ind_{\{0<h\le2/3\}}F(h)$. For the root we retain $F(y)$ itself. The centered response at a parent is
+\[
+ e_v(h)=\sum_{a\ge1}2^{-a}(q_a(v)-1)
+                 [\sigma(2^a h/3)-c_*].
+\]
+The mean recursion $F(h)=hL(h)+\sum_a 2^{-a}\sigma(2^ah/3)$ holds for $0<h\le1$. Multiply it by $g_w$ and sum over accepted parents. The scaled mean contributions from accepted children cancel. Subtract $c_*$ times \eqref{eq:R} to obtain
+\begin{equation}
+ yM(y,n)-c_*R_y(n)=F(y)-c_*+
+                        \sum_{w\in\wordset}g_w e_{v_w}(h_w). \label{eq:resp}
+\end{equation}
+The three responses sum to zero. Thus $e_v=\tau(v)e_1+\delta(v)e_2$. Each has absolute value at most $96$, and tends to zero as $h\downarrow0$ by dominated convergence and the scalar limit of \cite{RL}. We still have to sum over an expanding set of parents.
+
+\src{\Lem{GapBalance.exit_balance} and similar file references below use the file stem as a locator. The Lean names start with \Lem{IntegerRoots.Gap}. See also \Lem{GapTrace.lean} and \Lem{GapResponse.lean}.}
+\clearpage
+
+\section{Why two indices are retained}
+The response depends on $w$ only through the trit and the height $y2^t/3^k$. For a subset $S$ of accepted words put
+\[
+ \V_n(S)=\sum_{b\in\{\delta,\tau\}}\sum_{t,k}
+     \left|\sum_{\substack{w\in S\\(t(w),|w|)=(t,k)}}g_w b(v_w)\right|.
+\]
+Summing the absolute values inside the innermost sum loses the cancellation. Taking one absolute value after summing \emph{all} dates would lose control of the height dependence. On $S$ the corrections in \eqref{eq:R} and \eqref{eq:resp} have size at most $\V_n(S)$ and $96\V_n(S)$ respectively.
+
+\subsection{The estimate used twice}
+Let $S_a$ consist of the words whose labels belong to $[2^a,2^{a+1})$. For all sufficiently large $a$, uniformly over $0<y\le1$, we obtain
+\begin{equation}
+  \V_n(S_a)\le\frac{C}{(1+a)^2}
+  \begin{cases}
+     n(3n+1)&\text{for all positive roots},\\
+     n&\text{if each accepted label occurs at most once}.
+  \end{cases} \label{eq:oct}
+\end{equation}
+Here the labels in the second line are those of the compressed words. The stronger estimate always applies at $y=1$. The argument below explains why the cost of allowing repeated visits is bounded.
+
+\lead{What the proof tests.} In each inner sum choose the sign attaining its absolute value. The problem becomes bounding a sum with an arbitrary multiplier $s(t,k)$, $|s|\le1$, times the trit mark. This choice may depend on the entire tree. We need an estimate uniform in this new function.
+
+\lead{Where the proof changes scale.} The large parameter $a$ measures the \emph{starting label} in forward time. The joint mixing estimate will remove a block from its trajectory. Its exact duration, odd count and endpoint matter, whereas many different interiors give the same multiplier. This lets a mixing statement about random gaps control a deterministic sum.
+
+\src{See \Lem{GapTight.lean}, \Lem{GapConclusion.lean} and \Lem{UniformRoot.lean}. The explicit first prefactor follows from the proof of \Lem{GapChoice.marked_square}. The exported fixed-root estimate allows a constant depending on $n$.}
+\clearpage
+
+\section{Mixing with the total time kept}
+For $1\le m\le n$ let $A_{n,l}(z)=\PP(S_n=l,X_n=z)$ modulo $3^n$. Write $\Pi_m$ for averaging over all lifts of the low $m$ trits. The joint estimate of \cite{Five} is proved in the supplied files in the form
+\begin{equation}
+ \sum_l\|(1-\Pi_m)A_{n,l}\|_{\ell^1}\le C_Bm^{-B}
+                    \quad (B>0). \label{eq:joint}
+\end{equation}
+This is the full absolute difference, allowing the usual factor of two in the constant. The sum retains the probability of each time. Division by an exceptionally small $\PP(S_n=l)$ is neither required nor justified by this bound.
+
+\lead{Ingredients.} The proof follows the Fourier strategy of Tao \cite{Tao2022}. In a segment of paired gaps, condition on the pair sums. On sum three the two orders $(1,2)$ and $(2,1)$ have the same total and give a cosine factor in the Fourier transform. Keeping this factor does not affect the time constraint. The positive renewal estimate supplied through Trevor Morris's formalization \cite{MorrisLean} controls the average damping to any prescribed polynomial order.
+
+The prefix distribution gives a mixture of translates on the remaining ternary subgroup. The proof in \Lem{MixPowers} removes small-total prefixes at exponentially small cost and bounds the rest by spacing at fixed total. The Fourier estimate on the high frequencies and the resulting square norm control give arbitrary inverse powers for the contrast of the last trit, uniformly in the unnormalized time row. See \Lem{MixHigh.high_power}.
+
+\lead{From one trit to many.} Sum first over a linearly bounded range of total times, with the geometric tail controlled separately. Projection from depth $n$ to $i$ keeps the first $i$ gaps for the low digits and convolves their time row with the remaining gap sum. This operation contracts the summed absolute norm. Telescope the one-trit errors over $m<i\le n$ with a larger power to obtain \eqref{eq:joint}.
+
+\lead{A consequence.} With $\langle\cdot\rangle$ denoting a uniform mean over a full ternary period,
+$\langle|\rho_j-\rho_m|\rangle\ll_B m^{-B}$ for $j\ge m\ge1$. This mean bound will be used to construct a pointwise lower bound.
+
+\src{Inspect \Lem{MixLaw.joint_formula} for the actual law and \Lem{MixLaw.rstation_five} for the estimate. The single-digit and window estimates are in \Lem{MixDigit.lean}.}
+\clearpage
+
+\section{From random gaps to an interval of starts}
+Let $p_r(x)$ count odd departures in the first $r$ shortcuts. For an integer interval $I$ of nonnegative inputs, a centered function $b$ modulo $3^d$ and $|b|,|f|\le1$, we use
+\begin{equation}
+ \left|\sum_{x\in I} b(x) f(p_r(x),T^r x)\right|
+ \le |I|\,K_{A,B}r^{-A}+5\cdot 2^r3^d,\qquad 3^d\le r^B. \label{eq:int}
+\end{equation}
+This holds for all sufficiently large $r$ at fixed natural powers $A,B$. The error is uniform in the position of the interval and the endpoint function.
+
+\lead{Recovering a shorter row.} For each $p$ work throughout in modulus $3^{p+d}$. Form the histograms $A_{i,l}$ in this same group even for $i<p+d$. Conditioning on the final gap gives
+\[
+ A_{i+1,l}(z+3^i2^{-l})=\sum_{j<l}2^{j-l}A_{i,j}(z).
+\]
+Twice the left side with $l+1$ replacing $l$, minus the displayed left side, recovers $A_{i,l}(z)$. Since translations commute with $\Pi_p$, deleting $d$ gaps costs at most $3^d$ in \eqref{eq:joint}. This is the deletion argument of \cite{Signed}.
+
+\lead{Exact parity words.} For a forward word of length $r$ with $p$ ones, write $2^rT^rx=3^p x+C$. Reading the ones in reverse order shows that the histogram of $C/2^r$, giving each word weight $2^{-r}$, equals $\sum_{l\le r}2^{l-r}A_{p,l}$. Sum the previous errors for $p\ge r/3$, using a larger polynomial power. The omitted binomial tail is exponentially small.
+
+\lead{Intervals.} Fix a word and an input residue $u\bmod3^d$. The outputs have residue $(C+3^pu)2^{-r}\bmod3^{p+d}$. The allowed interval is shifted by $C/2^r<3^p$. Removing this shift and incomplete periods has bounded cost per word and class. In each complete period the smoothed law is independent of the shift by $3^pu2^{-r}$. Hence summation against $b(u)$ cancels it. The discarded endpoints account for the second term of \eqref{eq:int}.
+
+\src{\Lem{GapDelete} through \Lem{GapPower}. In \Lem{prefix_power}, retaining $s$ initial parities costs a modulus at most $3^{s+1}$. On one dyadic class their affine image is a progression of step $3^{p_s}$. Extend the trit mark by zero to the other residues.}
+\clearpage
+
+\section{Transport through a deleted block}
+For a positive integer $x$ define
+\[
+ G_j(x)=3^{p_j(x)}2^{-j},\quad d(x)=
+ \begin{cases}3x/(3x+1)&x\ {\rm odd},\\1&x\ {\rm even},\end{cases}
+ \quad D_j(x)=\prod_{i<j} d(T^i x).
+\]
+Then $T^jx=xG_j(x)/D_j(x)$. A nonempty gap word runs forward from an odd $x$ to $n=T^t x$. Its acceptance is exactly
+\begin{equation}
+          yG_i(x)\le G_t(x) \quad(0\le i\le t).                 \label{eq:within}
+\end{equation}
+This follows by reversing the path. At the label $T^ix$ the model height is $yG_i/G_t$. The weight of the word is $G_t=nD_t/x$.
+
+\lead{Uniform control of visits.} For $\phi_n(x)=3n+\ind_{\{x\ge n\}}$, checking the two branches gives $\phi_n(x)-d(x)\phi_n(Tx)\ge\ind_{\{x=n\}}$. Multiplication by $D_i$ and summation show
+$\sum_{t:T^tx=n}D_t(x)\le3n+1$. Hence the signed sum from one $x\ge2^a$ has absolute value at most $n(3n+1)2^{-a}$. For a single visit the numerator is just $n$. At height one a return to $n$ would have gain $D_{\rm return}<1$, violating \eqref{eq:within} for the earlier visit along the longer path.
+
+\lead{Which starts can be grouped?} Keep the first $s$ parities. Delete the next $r$ steps, recording only their odd count and endpoint. Discard starts hitting $n$ by time $s+r$ or having $G_i>1$ somewhere in $s\le i<s+r$. On the rest, the missing inequalities in \eqref{eq:within} follow from the one at $i=0$. Future visits, gains and both indices are determined by the retained information. Thus the normalized signed sum defines a bounded test on these data, extended by zero off their image.
+
+There are at most $2^{s+r+1}$ early hits by counting parity words. On a full octave with $s+r\le a$, the average of $\sqrt{G_i}$ is $((1+\sqrt3)/(2\sqrt2))^i\le(31/32)^i$. Summing this bounds the discarded crossing fraction by $32(31/32)^s$.
+
+\src{Choose $r=\lfloor a/2\rfloor$, $s=64\lfloor\log_2 r\rfloor$ for large $a$. Then $3^{s+1}\le r^{130}$. Apply \eqref{eq:int} with retained prefix, paying twice the discarded mass. All losses are $O((a+1)^{-2})$, proving \eqref{eq:oct}. See \Lem{GapCap}, \Lem{GapTransport}, \Lem{GapTest}, \Lem{GapChoice}.}
+\clearpage
+
+\section{Passage to the integer limit}
+Fix $n>0$. For a cutoff $K$ let $E_K(y)$ be the set of accepted words with $|w|<K$ and $U_K(y)$ the remaining words. We claim that for every $\varepsilon>0$, all sufficiently large $K$ satisfy
+\begin{equation}
+           \V_n(U_K(y))\le\varepsilon \quad
+                         \text{for all sufficiently small }y>0. \label{eq:tight}
+\end{equation}
+First choose a large label cutoff $H=2^m-1$. The sum of \eqref{eq:oct} over all $a\ge m$ bounds the contribution from labels above $H$. Restricting to $k\ge K$ just removes entire groups. For the remaining labels use the absolutely summable visit weights from the potential argument. Each word with $|w|\ge K$ has date at least $K$, and at most one word corresponds to a given starting label and time. There are finitely many labels below the cut. This proves \eqref{eq:tight}.
+
+\lead{Convergence of $R_y$ and the digits.} Define
+\[
+ P_K(y)=1+\sum_{w\in E_K(y)}g_w\delta(v_w).
+\]
+For fixed $K$, dominated convergence gives $P_K(y)\to\rho_K(n)$. Every fixed legal word is eventually admitted, and the total unrestricted weight at depth $k$ is at most $3^k$. From \eqref{eq:R}, $|R_y(n)-P_K(y)|$ is bounded by the left side of \eqref{eq:tight}. Comparison of two large cutoffs at a common $y$ proves the Cauchy criterion for the digits. The exit sum has the same limit.
+
+\lead{Absolute variation.} For $L>K$ one even has
+\[
+ \sum_{j=K}^{L-1}|P_{j+1}(y)-P_j(y)|\le \V_n(U_K(y)).
+\]
+Pass first to the limit at fixed $K,L$, then let $L$ grow. This proves
+$\sum_{j\ge0}|\rho_{j+1}(n)-\rho_j(n)|<\infty$, the conclusion compared with \cite{CC25}. It is stronger than pointwise convergence.
+
+\lead{Count.} In \eqref{eq:resp}, the late part is bounded by $96\varepsilon$. Each early response tends to zero and the same fixed-depth domination applies. Since $F(y)\to c_*$, we have $yM(y,n)\to c_*B(n)$.
+
+\src{See \Lem{GapLocalization}, \Lem{GapOctaves}, \Lem{GapTight}, \Lem{TraceVariation} and \Lem{GapConclusion}. These arguments include all returns to a periodic target.}
+\clearpage
+
+\section{A lower bound at every unit}
+Positivity of $B(n)$ requires another argument. We give a formal proof of the uniform Syracuse atom lower bound credited to El Jaouhari \cite{Floor,Ten}. The formalization uses the following selected families of gap words.
+
+\lead{Select typical blocks.} In consecutive blocks of $1,2,\ldots,j$ gaps, require the block of length $i$ to have total between $15i/8$ and $3i$. Write $\Gamma_j$ for the resulting family and $d_j=j(j+1)/2$ for the number of gaps. Geometric exponential moments bound the probability of failure in block $i$ by $2(999/1000)^i$. Each block has positive success probability, as the all-twos word shows. Independence and summability give
+$\sum_{w\in\Gamma_j}2^{-t(w)}\ge c>0$ uniformly.
+
+For all sufficiently large $j$ and all $w\in\Gamma_j$,
+\[
+ t\le3d_j,\qquad 3^{d_j+2j+2}\le 2^t,\qquad N_w\le C\,2^t .
+\]
+For the last inequality, blocks completed before block $i$ give at most $(3/2^{15/8})^{d_{i-1}}$ as the initial multiplicative gain. Even the worst growth inside that block is at most $(3/2)^i$. The resulting series for $N_w/2^t$ converges.
+
+\lead{A transfer estimate.} For words $S$ of length $d$ define
+\[
+ (\op_S f)(x)=\sum_{w\in S\ {\rm legal\ at}\ x}g_w f(v_w).
+\]
+Concatenation composes these operators. For $f$ of period $3^q$ the mean over $x\bmod3^{d+q}$ is $\langle f\rangle\sum_{w\in S}2^{-t(w)}$. In particular the full length-$d$ family sends $\rho_q$ to $\rho_{d+q}$.
+
+At fixed $t$ the numerators $N_w$ are distinct. One can recover the final gap from the two-adic valuation of $N_w-3^{d-1}$ when $d>1$, and iterate. For prescribed $x$ and $v_w\bmod3^q$, these numerators agree modulo $3^{d+q}$. The three bounds above therefore give, for $q\le2j+2$,
+\begin{equation}
+ \|\op_{\Gamma_j} f\|_\infty\le
+         (3d_j+1)(C+1)\langle |f|\rangle.                    \label{eq:transfer}
+\end{equation}
+Indeed, for each class the count is at most $1+C2^t/3^{d_j+q}$. Multiply by $3^{d_j}/2^t$ and sum over totals.
+
+\src{\Lem{PositiveBlock}, \Lem{PositiveTail}, \Lem{FloorBase}, \Lem{FloorMeasure}, \Lem{FloorBound}.}
+\clearpage
+
+\section{From one cylinder to all units}
+Set $H_j=\op_{\Gamma_j}\rho_j$. These nonnegative functions have mean at least $c$, period $3^{d_j+j}$ and satisfy $H_j\le\rho_{d_j+j}$. Let $S$ be the good block family of length $j+1$. Then
+\[
+ H_{j+1}=\op_{\Gamma_j}\op_S\rho_{j+1},
+ \qquad 0\le \op_S\rho_{j+1}\le\rho_{2j+2}.
+\]
+The mean of the difference on the right is the probability of the rejected block. Apply \eqref{eq:transfer} to that difference and to $\rho_{2j+2}-\rho_j$. The digit mean estimate after \eqref{eq:joint} gives
+\[
+ \|H_{j+1}-H_j\|_\infty
+ \ll (1+j^2)\left((j+1)^{-5}+(999/1000)^{j+1}\right).
+\]
+This is summable. Choose a large $j_0$ with small total remaining error. At some residue $z$ one has $H_{j_0}(z)\ge c$, and the same holds throughout its cylinder by periodicity. Thereafter $H_j$ stays uniformly positive on that cylinder.
+
+\lead{Filling the intervening levels.} For $j\le q\le 2j+2$, the mean of $|\rho_q-\rho_j|$ satisfies the same polynomial bound. Applying \eqref{eq:transfer} once more gives
+\[
+ \rho_{d_j+q}\ge\op_{\Gamma_j}\rho_q
+                  \ge H_j-O((1+j^2)(1+j)^{-5}).
+\]
+These intervals of depths meet exactly at consecutive endpoints. All sufficiently deep densities now have a common lower bound on one fixed cylinder $z\bmod 3^m$.
+
+\lead{Propagating the bound.} For every $x$ prime to three, choose $a\ge1$ with $2^a x\equiv 3z+1\bmod 3^{m+1}$. The powers of two run through the units, as follows by lifting $4=1+3$ through successive powers of three. A bounded choice of $a$ suffices for the finitely many input classes. The single legal gap gives
+$\rho_{k+1}(x)\ge 3\,2^{-a}\rho_k((2^a x-1)/3)$.
+
+The result passes to all $3$-adic units by periodicity. Averaging the finer densities gives the earlier levels as well, including level zero after reducing the constant. The same lower bound holds Haar almost everywhere on units for any Syracuse density. This finishes Theorem A.
+
+\src{\Lem{FloorProgress}, \Lem{FloorUniform}, \Lem{PositiveLift}, \Lem{FloorHaar}. In particular \Lem{digit_density_floor} has one constant for every level and unit.}
+\clearpage
+
+\section{What changes when the target grows}
+At height one, or whenever each compressed label occurs at most once, the second line of \eqref{eq:oct} gives
+\[
+ \forall\eta>0\quad\exists H\quad
+ \V_n(\{w\in\wordset:v_w>H\})\le\eta n
+\]
+simultaneously for all such $n,y$. This has two consequences.
+
+\lead{A bounded visitor.} From \eqref{eq:R}, \eqref{eq:resp}, the mean bounds and $3\le c_*\le6$ we obtain
+\[
+ \max\{|yM(y,n)|,|R_y(n)|\}\le42+102\,\V_n(\wordset).
+\]
+If all labels exceeded $H$, the right side would be at most $42+102\eta n$. Choose $\eta=\varepsilon/204$ and enlarge $H$ to absorb $42$ when $n>H$. When $n\le H$ the root itself qualifies. Thus either observable reaching $\varepsilon n$ forces a positive label $x\le H$ whose forward orbit reaches $n$. The threshold $H$ is independent of the target.
+
+\lead{The sublinear error.} The large labels contribute at most $96\eta n$ to \eqref{eq:resp}. For a low label, $g_w=nD_t(x)/x\le n$. If $h_w<b$ choose $b$ so that every $|e_v(h_w)|\le\delta$, giving cost at most $\delta n$. Otherwise $g_w=y/h_w\le1/b$, giving cost at most $96/b$. There are at most $H$ low labels. First choose $\eta$, then $H$, then $\delta$ and $b$, and finally let $n$ grow. This proves
+\[
+ \sup_{\substack{0<y\le1\\ \text{single visits}}}
+       \frac{|yM(y,n)-c_*R_y(n)|}{n}\longrightarrow0.
+\]
+If $M(1,n)\ge c n$ with $c>0$ fixed, then for all sufficiently large such $n$, the residue restriction on page~\pageref{watch} ensures $3\nmid n$, so $R_1(n)\ge cn/40$ and the ratio tends to $c_*$ along these roots.
+
+\panel{\lead{One direction of Theorem B.} If every orbit is bounded, the union of the orbits of $1,\ldots,H$ is finite for each fixed $H$. No arbitrarily large target can receive a visit from that set. Thus both $M(1,n)$ and $R_1(n)$ are $o(n)$.}
+
+\src{\Lem{UniformOrbit}, \Lem{UniformTransfer}, \Lem{UniformRoot}, \Lem{UniformSmall}, \Lem{UniformError}, \Lem{RestrictedBound.large_ratio}. The supremum statement is written with explicit quantifiers in \Lem{uniform_error}.}
+\clearpage
+
+\section{What an escaping trajectory would force}
+Suppose some orbit is unbounded. It never repeats a value, so it leaves every finite set. By advancing to and past an odd departure and removing factors of two, choose an odd point $x$ prime to three on this orbit.
+
+\lead{A uniform bound on the loss.} For the visited labels $u\in[2^a,2^{a+1})$, put $q=99/100$. Split them by whether $G_a(u)<q^{2a}$. In the first class,
+\[
+ T^a u\le(u+2^a)G_a(u)\le3\cdot2^a q^{2a}.
+\]
+Indeed in $2^aT^a u=3^{p_a}u+C$ the normalized offset satisfies $C/2^a<3^{p_a}$. The outputs at that common delay are distinct. For the other class use the octave mean of $\sqrt{G_a}$, at most $q^{2a}$, to bound its size by $2^a q^a$. Altogether there are at most $5\cdot2^a q^a$ visited labels in the octave. For every $t$ this yields
+\[
+ \sum_{j<t}\frac1{T^jx}\le500,\qquad
+ D_t(x)\ge \exp(-500/3)=:d_0.
+\]
+The second inequality uses $\log(1+1/(3u))\le1/(3u)$. The crude explicit constant suffices.
+
+\lead{Records carry a full subtree.} Since $G_t=T^t x\,D_t/x$ is unbounded, take successive strict records. For $n=T^tx$ at a record, \eqref{eq:within} holds with $y=1$. Starting at $(n,1)$, the accepted inverse word ends at $(x,1/G_t)$. Concatenating gives an injection of the entire tree there, preserving its even runs. Therefore
+\[
+              M(1,n)\ \ge\ M(1/G_t,x).
+\]
+By Theorem A the latter is at least $\tfrac12 c_* B(x)G_t$ at all sufficiently high records. In particular
+\[
+       \frac{M(1,n)}{n}\ge\frac{c_* B(x)d_0}{2x}>0
+\]
+along arbitrarily large roots. This proves the reverse implication and, with the preceding page, the first part of Theorem B.
+
+\src{\Lem{UniformPacking}, \Lem{UniformInsert}, \Lem{UniformRecords}. The hypothesis of an escape enters only for this implication. The Lean result \Lem{bounded_iff} is an equivalence with both sides open.}
+\clearpage
+
+\section{A sparse set of roots suffices}\label{watch}
+The first two inverse steps at height one, if present, must both take the odd branch. The first requires $n\equiv2\bmod3$, the second $n\equiv8\bmod9$. For $n\equiv8\bmod27$ the second predecessor is divisible by three. Only its first doubling is allowed. Outside the classes $17,26\bmod27$ this gives
+\[
+           M(1,n)=1+\ind_{\{n\equiv2\bmod3\}}+
+                           2\ind_{\{n\equiv8\bmod9\}}\le4.
+\]
+There is a further restriction depending on the size of the root.
+
+\panel{Let $J(n)=\lceil\log_2 n\rceil$. Define $\WT$ by the following two tests.
+\begin{enumerate}
+\item $n\bmod27$ belongs to $\{17,26\}$.
+\item Some positive $u$ reaches $n$ in $J=J(n)$ shortcuts and
+$G_i(u)\le G_J(u)$ for $0\le i\le J$.
+\end{enumerate}
+The second test is finite. For $J>0$ the gain exceeds one, so $u<n$. Equivalently, try the inverse branches for $J$ steps subject to the model ceiling.}
+
+\lead{Necessity for a large count.} If $M(1,n)\ge\varepsilon n$, a source $x\le H(\varepsilon)$ supplies an admitted path of some length $t$. Since $2(Tx+1)\le3(x+1)$, iteration gives $(n+1)^3\le4^t(x+1)^3$. Once $n\ge(H+1)^3$, we get $n\le2^t$, hence $t\ge J(n)$. Keeping just the last $J$ forward steps preserves \eqref{eq:within}. Thus for every fixed $\varepsilon>0$, all sufficiently large roots with $M(1,n)\ge\varepsilon n$ belong to $\WT$.
+
+\lead{How sparse?} In $(2^{a-1},2^a]$ the positive witness $u$ is below $2^a$. Bound the number of such witnesses by summing $\sqrt{G_a}$ over one full period. Then
+\[
+       \#\big(\WT\cap(2^{a-1},2^a]\big)\le 2^a(31/32)^a .
+\]
+This bound allows infinitely many exceptions. Excluding proportional counts on these roots is precisely what remains to be done.
+
+\src{\Lem{RootSieve.ceiling_exact}, \Lem{UniformSieve.large_implies_watch}, \Lem{UniformSparse.watch_sparse}, \Lem{RestrictedBound.bounded_iff_watch} and \Lem{bounded_iff_watch_exit}.}
+\clearpage
+
+\section{An equivalent test in finite arithmetic}\label{arith}
+There is a way to state the remaining problem without real heights, geometric probabilities or ternary distributions. For $n\ge1$ put
+\[
+ \mathcal B_n=\left\{1\le x\le n:\ \exists\,0\le t<n,\quad
+   T^t x=n,\quad 3^{p_i(x)}2^t\le 3^{p_t(x)}2^i\quad(0\le i\le t)\right\}.
+\]
+It includes $x=n$ at $t=0$. Each other member sees a new record in the multiplicative gain when it arrives at $n$. Equality between gains at different times is impossible by unique factorization.
+
+\panel{\lead{Finite counting identity.} For every $n\ge1$ we have $M(1,n)=\#\mathcal B_n\le n$. Every positive Collatz orbit is bounded if and only if
+\[
+  \forall\, k\ge1\quad \exists N\quad \forall\,n\ge N,\qquad
+                   k\,\#\mathcal B_n<n .
+\]
+All three quantifiers are over natural numbers. The same equivalence holds when the last quantifier is restricted to $n\in\WT$.}
+
+\lead{Why the finite cut is exact.} Suppose the gain record occurs at time $t$. From every intermediate vertex $u=T^ix$ the remaining gain is at least one, so $u\le n$ by the affine identity. There can be no earlier arrival at $n$, since returning to the same positive integer requires gain less than one. A repetition anywhere before $t$ would give an earlier arrival by deleting the intervening loop. Thus the $t+1$ visited vertices are distinct in $[1,n]$ and $t<n$.
+
+\lead{Why the multiplicities match.} An accepted gap word $w$ has one start $2^j v_w$ for each $0\le j<L(h_w)$. It reaches $n$ at time $j+t(w)$, and the gain record condition is precisely the height constraint, including the $j$ initial halvings. In the reverse direction, remove the initial even run of a recorded trajectory, or take the empty word if there is no odd departure. Decoding the remaining parity word recovers $w$. The unique arrival time and its decomposition recover $j$ as well.
+
+\src{See \Lem{RecordCount.lean}. Inspect \Lem{recordAt}, \Lem{starts}, \Lem{candidate}, \Lem{count_starts}, \Lem{bounded_iff_integer_counts} and \Lem{bounded_iff_candidate}. Checking any finite range of roots cannot by itself decide the displayed statement.}
+\clearpage
+
+\section{Quantitative bounds outside the test}
+We can also exclude a large fraction by finite inequalities. Take a positive integer function $W$ periodic modulo $81$ with $1\le W\le K$. Check
+\begin{equation}
+  W(2v)+z\ind_{\{v\equiv2\bmod3\}} W((2v-1)/3)\le b\,W(v).
+                                                        \label{eq:tilt}
+\end{equation}
+For an illegal branch omit the second term. Only $243$ rows need checking, since dividing by three costs one additional trit. The file \Lem{Shallow.lean} contains two tables. Its kernel proofs use integer arithmetic after clearing denominators.
+\[
+ \begin{array}{c|ccc}
+       & z&b&K\\\hline
+ \text{all paths}&1&34/25&1000\\
+ \text{emphasize odd departures}&3/2&45/28&720
+ \end{array}
+\]
+
+\lead{Individual trees.} Inducting on the final edge gives
+$\sum_{x:T^t x=n} z^{p_t(x)}\le b^t W(n)$. The first table bounds the number of positive starts hitting $n$ by time $t$ by $4000(34/25)^t$. For a record, $3^{p_t}\ge2^t$ implies $8p_t\ge5t$, since $3^5\le2^8$. Hence $(3/2)^{p_t}\ge(9/7)^t$. The second table gives a factor $(45/28)/(9/7)=5/4$ per step. Summing to the deadline shows that at most $3600(5/4)^t$ starts reach $n$ as a gain record by then.
+
+\lead{A stricter test.} Write $\WT_3$ for the subset obtained on page~\pageref{watch} by replacing the required depth $J(n)$ by $3J(n)$. Every longer record contains a suffix of the required length. Off the two residue classes $M(1,n)\le4$. On them, failure of the test means that all recorded arrivals occurred strictly before the corresponding deadline. This yields
+\[
+  \begin{aligned}
+  n\notin\WT &\ \Longrightarrow\ M(1,n)^3\le3600^3\,n,\\
+  n\notin\WT_3 &\ \Longrightarrow\ M(1,n)^{32}\le7200^{32}\,n^{31}.
+  \end{aligned}
+\]
+Indeed $(5/4)^3\le2$ and $(125/64)^{32}\le2^{31}$. Thus the finite criterion on page~\pageref{arith} still holds with $\WT_3$. The inequalities give uniform power savings, with deliberately loose constants.
+
+\src{See \Lem{flat_certificate}, \Lem{tilt_certificate}, \Lem{record_hits_bound}, \Lem{off_candidate}, \Lem{off_candidate3} and \Lem{bounded_iff_candidate3}.}
+\clearpage
+
+\section{How far apart can the large trees be?}
+Suppose an orbit escapes, and choose a fixed escaping odd unit $x$. The bound on reciprocal labels from page 13 gives a positive limit
+\[
+ d_x=\lim_t D_t(x)=\inf_t D_t(x)\ge\exp(-500/3).
+\]
+Fix a real $q>3/2$. For large $Y$ take the first date $t$ with
+$G_t(x)>(2q/3)d_xY/x$. The crossing is a strict gain record. Its overshoot is at most a factor $3/2$ and $t\to\infty$ as $Y\to\infty$. Thus at $n=T^tx$,
+\[
+       Y<n=\frac{xG_t(x)}{D_t(x)}\le qY .
+\]
+Indeed $D_t(x)<(2q/3)d_x$ eventually, and $D_t(x)\ge d_x$ always. The subtree argument supplies a constant $c>0$ depending on $x$ alone. The stricter filter and the error estimate now give, for every $\varepsilon>0$ and all sufficiently large $Y$,
+\[
+ \exists n\in(Y,qY]\cap\WT_3,\qquad
+       M(1,n)>cn,\qquad
+       \left|M(1,n)/R_1(n)-c_*\right|<\varepsilon .
+\]
+
+\panel{\lead{An interval test using finite counts.} Every positive orbit is bounded if and only if for every integer $k\ge1$ and every lower cutoff $L$ one can find an integer $Y\ge L$ for which
+\[
+          \forall n\in(Y,2Y]\cap\WT_3,\quad k\,\#\mathcal B_n<n .
+\]
+Thus an arbitrarily far sequence of intervals with vanishing maximum is sufficient. No effective bound on the first such interval is provided.}
+
+The forward implication follows from uniform sublinearity. Conversely take $q=2$ and choose $k$ with $kc>1$ in the escape conclusion. Every sufficiently large interval would fail the proposed test for this $k$. The interval itself need not have power-of-two endpoints.
+
+\lead{Implication for further work.} A ratio estimate can hold on precisely the exceptional trees that matter for escape. The next two sections give equivalent criteria using pairs of starts or just one selected root. Both are proved in Lean.
+
+\src{See \Lem{OctaveLimit.lean}, especially \Lem{escaped_interval}, \Lem{bounded_iff_octaves_candidate3} and \Lem{bounded_iff_integer_octaves}. All are statements about boundedness. No exclusion of additional periodic orbits follows.}
+\clearpage
+
+\section{Maximal records and a count of pairs}\label{forest}
+Fix an integer $Y\ge1$. Write $I=(Y,2Y]\cap\mathbb N$. From all the roots in $I$ keep
+\[
+  \mathcal L_Y=\{n\in I:\ n\notin\mathcal B_m
+                      \text{ for every } n<m\le2Y\}.
+\]
+Thus a retained root has no later gain record in the interval. Any residue or depth condition is applied \emph{after} this selection.
+
+\lead{Disjoint trees.} If $n\in\mathcal B_m$, then $\mathcal B_n\subseteq\mathcal B_m$. Indeed, gains multiply under concatenation, and a record starting at $n$ exceeds every earlier gain on the concatenated path. Conversely, if $x$ records at two distinct roots, the earlier root records at the later one by taking a suffix. The later label is larger. Hence each tree lies in a unique maximal tree in $I$, and
+\[
+       \sum_{n\in\mathcal L_Y}\#\mathcal B_n\le 2Y .
+\]
+
+\panel{\lead{Pair criterion.} Count ordered pairs of starts, including equal starts, which have a common gain-record endpoint in $I$. Arrival times may differ. The exact count is
+\[
+    P_Y=\#\bigcup_{n\in I}(\mathcal B_n\times\mathcal B_n)
+        =\sum_{n\in\mathcal L_Y}(\#\mathcal B_n)^2 .
+\]
+Every positive orbit is bounded if and only if $\liminf_{Y\to\infty} P_Y/Y^2=0$. In that case the full limit is zero. The same test works if the sum of squares is restricted to $\mathcal L_Y\cap\WT_3$.}
+
+\lead{Proof.} Nesting gives the union identity. Under boundedness the largest tree has size $o(Y)$, so the sum of squares is $o(Y^2)$ by disjointness. An escape gives a tree of size $>cY$ in every sufficiently large interval by the preceding section. Its maximal ancestor has size at least as large and is therefore eventually in $\WT_3$. Its square already exceeds $c^2Y^2$.
+
+For two independent uniform starts in $[1,2Y]$ the collision probability is $P_Y/(4Y^2)$. This counts a pair only once regardless of the number of shared records. It makes no claim about the limiting distribution of the first meeting site.
+
+\src{See \Lem{MaximalRecords.lean}, especially \Lem{commonPairs_card}, \Lem{bounded_iff_commonPairs}, \Lem{bounded_iff_commonPairs_limit} and \Lem{bounded_iff_deep_pairs_limit}.}
+\clearpage
+
+\section{Choosing just one tree}\label{single}
+It is possible to choose one of the maximal roots without comparing tree sizes. The selection uses the forward map and integer comparisons alone.
+
+\panel{\lead{Selection rule.} For $Y\ge1$ put
+\[
+ x_Y=\min\bigcup_{Y<n\le2Y}\mathcal B_n,\qquad
+ n_Y=\max\{n:\ Y<n\le2Y,\ x_Y\in\mathcal B_n\}.
+\]
+Time zero ensures $x_Y\le Y+1$. By nesting, $n_Y\in\mathcal L_Y$ and $x_Y=\min\mathcal B_{n_Y}$. For the ordinary Collatz map as well as for $T$,
+\[
+ \boxed{\quad\text{All positive orbits are bounded}\quad
+        \Longleftrightarrow\quad
+     \liminf_{Y\to\infty}\frac{\#\mathcal B_{n_Y}}{n_Y}=0.\quad}
+\]
+Equivalently, for all positive integers $k$ and all $L$ one can find an integer $Y\ge\max(1,L)$ with $k\,\#\mathcal B_{n_Y}<n_Y$.}
+
+\lead{If all orbits are bounded,} the quotient tends to zero by Theorem B. In the other direction, suppose some positive orbit escapes and let $x_*$ be the least such start. All smaller starts have bounded orbits, so eventually none qualifies. The record crossing argument on page 17 applies to $x_*$ itself. It gives a record in every sufficiently large interval. Consequently $x_Y=x_*$ eventually.
+
+\lead{A parity issue.} The least escaping label is not assumed to be prime to three. Go to a fixed odd unit $v=T^j x_*$ on its orbit. Every sufficiently large selected record is reached after this date and is a record from $v$ by taking a suffix. At such a record the gain from $v$ is at least $n_Y\exp(-500/3)/v$, so it tends to infinity. The fixed-unit subtree bound on page 13 now gives a positive lower bound on $\#\mathcal B_{n_Y}/n_Y$, contradicting a zero lower limit.
+
+\lead{Computation.} Try starts in increasing order and keep the largest qualifying endpoint of the first successful start. One may stop a path at a repeated label or at a label above $2Y$, since a later gain record would have to exceed all previous labels. The finite rule still leaves an asymptotic question.
+
+\src{\Lem{SingleTree.lean} proves \Lem{pick_spec}, \Lem{pick_stabilizes}, \Lem{all_record_mass}, \Lem{escape_selected}, \Lem{bounded_iff_pick} and \Lem{bounded_iff_pick_integer}.}
+\clearpage
+\section{A finite census at height one}
+For each octave let $m_a$ be the maximum of $M(1,n)/n$ for $2^{a-1}<n\le2^a$. The plot compares this maximum with the maximum after removing the candidate set $\WT$. Both use the same height-one count. The vertical scale is logarithmic.
+\begin{center}
+\includegraphics[width=.98\linewidth]{octaves.pdf}
+\end{center}
+\vspace{-1mm}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{r@{\qquad}r@{\qquad}r@{\qquad}r@{\qquad}r}
+\hline
+$a$ & Candidates & Maximizing $n$ & $M(1,n)$ & $m_a$\\
+\hline
+10&6&890&180&$2.0225\cdot10^{-1}$\\
+15&64&19\,682&305&$1.5496\cdot10^{-2}$\\
+20&1\,043&638\,468&2\,847&$4.4591\cdot10^{-3}$\\
+25&17\,374&26\,891\,747&9\,126&$3.3936\cdot10^{-4}$\\
+30&305\,632&827\,370\,449&69\,362&$8.3834\cdot10^{-5}$\\
+\hline
+\end{tabular}
+\end{center}
+
+\lead{Independent counts.} The inverse traversal uses exact comparisons of $2^t$ and $3^p$. It covered every root through $2^{30}$. The forward traversal kept gain records from every start through $2^{24}$, stopping when a label exceeded this cutoff or repeated. The two computations agreed on the size and maximum depth of every tree in the common range. A separate small check compared the actual sets of sources through $4096$.
+
+\lead{Interpretation.} In the last octave, $305\,632$ roots pass $\WT$ and only $2\,197$ pass $\WT_3$. The maximizing root passes both. The maxima fluctuate. For instance the maximum rises from octave 25 to 26. The numerical separation is useful for deciding which roots to study. It supplies no asymptotic upper bound and the runs are separate from the proof replay.
+
+\src{Code and complete tables are in \Lem{census/}. The file \Lem{selected_R.csv} gives exact first-exit values at the maximizing roots. The selection uses only the count divided by $n$.}
+\clearpage
+
+\section{Computing the two forest tests}
+A single descending pass gives both the pair count and the selected tree. Process the roots from $2Y$ down to $Y+1$. Skip marked roots. At each unmarked root $n$, traverse its height-one tree and mark every visited label in the interval. The root is maximal, since any larger endpoint covering it would already have caused a mark. Conversely a mark from an earlier traversal certifies that a larger root covers the marked one. The visited trees are disjoint, so the entire pass visits at most $2Y$ vertices. It needs no information about the future of an orbit outside this finite range.
+
+Keep the smallest label seen and its associated root. Every nonmaximal tree is contained in the maximal tree that covers it. This proves that the stored pair equals $(x_Y,n_Y)$ of page~\pageref{single}. Add the square of each traversed tree size to obtain $P_Y$.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{r@{\quad}r@{\quad}r@{\quad}r@{\quad}r}
+\hline
+$a$ & $x_Y$ & $n_Y$ & $\#\mathcal B_{n_Y}$ & $P_Y$\\
+\hline
+ 5 & 7 & 26 & 8 & 86\\
+10 & 27 & 890 & 180 & 34\,730\\
+15 & 447 & 19\,682 & 305 & 376\,154\\
+20 & 1\,819 & 638\,468 & 2\,847 & 23\,070\,387\\
+25 & 20\,895 & 25\,071\,632 & 6\,954 & 935\,817\,531\\
+30 & 77\,671 & 785\,412\,368 & 46\,660 & 46\,994\,343\,353\\
+\hline
+\end{tabular}
+\end{center}
+Here $Y=2^{a-1}$. In the last interval the selected root differs from the maximizer $827\,370\,449$ on the preceding page. This illustrates that selection uses the least visitor, with no optimization of the quotient.
+
+\lead{Independent checks.} A forward search recovered the same start and endpoint for all 30 dyadic intervals, and a gap enumeration recovered the tree size, depth and minimum. For every integer $1\le Y\le512$, a direct union of ordered pairs from forward orbits agreed with the maximal square sum. Without maximality the sum of squares over these 512 experiments would have counted $2\,038\,253$ extra pairs.
+
+\src{See \Lem{forest/forest.cpp}, \Lem{forest/forest.csv}, \Lem{forest/check_selection.py} and \Lem{forest/check_maximal.py}. Values in the table are numerical results. The identities and equivalences are proved in Lean.}
+\clearpage
+
+\section{An audit of the mathematical statements}
+The proofs in this release include two additional checks on the translation between the notation in this guide and the formal definitions.
+
+\lead{Positive gaps in chronological order.} The type of a gap is now a strictly positive integer. An explicit bijection reverses the word and subtracts one from every entry. Its inverse restores the gaps. The resulting height at prefix $j$ is $y2^{S_j}/3^j$. The residue of the full word $A$ is
+\[
+  \sum_{i=1}^{|A|}3^{i-1}2^{-S_i}\pmod{3^{|A|}}.
+\]
+The three statements in \Lem{PositiveGapAudit.lean} assert convergence of the series over positive gap lists to the actual observables. Each uses \Lem{HasSum}, so none can hold by assigning a default value to a divergent series.
+\begin{itemize}
+\item \Lem{digit_hasSum} imposes a length and a residue but no ceiling.
+\item \Lem{count_hasSum} tests every gap, then counts the whole terminal even run, including its initial vertex.
+\item \Lem{exit_hasSum} requires the strict failure of the last gap, with all earlier gaps accepted. The last gap contributes to the probability and to the power of three.
+\end{itemize}
+At $n=1$, $y=1/2$, the return $1,2,1$ has final height $2/3$ and is admitted. This gives $M=3$ and $R=1$. At height one, by contrast, repeated visitors are impossible. The distinction matters for the finite tests.
+
+\lead{Ordinary Collatz orbits.} Write $C(x)=3x+1$ on odd inputs and $C(x)=x/2$ on even ones. Each shortcut orbit is a subsequence of the ordinary orbit. An omitted label is twice the following shortcut label. Consequently a bound $B$ for the shortcut orbit gives $2B$ for the ordinary orbit. The code proves both implications. It also checks the count $p_t=\sum_{i<t}(T^ix\bmod2)$ and the record formula without imposing a date cutoff in advance.
+
+\src{See \Lem{OrbitAudit.lean}, especially \Lem{literal_count}, \Lem{ordinary_iff_mass}, \Lem{ordinary_iff_exit}, \Lem{ordinary_iff_one_tree} and \Lem{ordinary_iff_pairs}. The statements concern boundedness, which permits other cycles.}
+\clearpage
+\section{A reading plan for the formal proofs}
+The starting point is release v1.0.0 of \cite{RL}, which treats the conjecture in \cite{WrenRL} and proves an all-scales result almost everywhere. The additional files use the same \Lem{RL.M}, \Lem{RL.R} and \Lem{RL.cStar}. Reading the theorem statements first makes it easier to audit which objects the kernel checked.
+
+\subsection{Integer roots}
+{\raggedright In \Lem{IntegerTrace.lean}, under \Lem{IntegerRoots}, begin with \Lem{integer_limits}, \Lem{integer_trace_variation}, \Lem{integer_trace_floor}, \Lem{integer_ratio_limit}, \Lem{ratio_at_one} and \Lem{integer_changing_scale}.\par} The natural number is cast into $\Z_3$ at the argument of a tree observable. The positivity condition $n\bmod3\ne0$ also excludes zero.
+
+\subsection{Growing roots}
+The namespace is \Lem{IntegerRoots.Gap.Uniform}. In \Lem{UniformSmall} the predicate \Lem{BoundedOrbits} quantifies over each positive initial integer, followed by its own bound and then all times. In \Lem{UniformSieve}, \Lem{SmallOn} means
+\[
+   \forall\varepsilon>0\quad\exists N\quad\forall n\ge N,\quad
+                       P(n)\ \Longrightarrow\ F(n)<\varepsilon n .
+\]
+Read \Lem{bounded_iff} in \Lem{UniformRecords}, \Lem{ceiling_error} in \Lem{UniformError}, then the restricted equivalences and \Lem{escape_witness} in \Lem{RestrictedBound}. A useful falsification test for any proposed proof by ratios is the last statement. If there is an escape, some $c>0$ satisfies
+\[
+ \forall\varepsilon>0,\ \forall L,\quad
+ \exists n\in\WT,\quad n>L,\quad M(1,n)>cn,\quad
+             \left|M(1,n)/R_1(n)-c_*\right|<\varepsilon .
+\]
+
+\subsection{What the replay establishes}
+The supplied script rebuilds the additional modules, exports the selected declarations with dependencies, checks the axiom list and invokes three proof checkers. This verifies the formal propositions. Checking the match with the intended mathematics remains a human reading task. The statements and definitions can be inspected in \Lem{Statements.lean}. This guide makes no claim of priority. Compare the role of actual visitors in \cite{Visitors} and the signed estimates in \cite{Signed}.
+
+\src{See \Lem{README.md}, \Lem{targets.txt}, \Lem{verification.txt} and \Lem{replay.txt} for reproduction. Analytic steps from the literature are proved in the code or in its pinned dependencies.}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begingroup\small
+\setlength{\parskip}{1pt}
+\linespread{1.00}\selectfont
+\bibliographystyle{unsrt}
+\bibliography{Collatz-Integer-Trace}
+\endgroup
+\end{document}

@@ -1,0 +1,9 @@
+*.olean
+*.aux
+*.out
+*.log
+*.blg
+*.bbl
+*.synctex.gz
+my-run.txt
+__pycache__/

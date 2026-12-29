@@ -1,0 +1,2 @@
+Exact forward vs inverse M and largest age agree for all roots 1..16777216.
+Checked outside residue formula for all applicable roots through 1073741824.

@@ -1,0 +1,3 @@
+Checked all 512 intervals (Y,2Y] with 1 <= Y <= 512.
+Sum of distinct ordered pair counts across intervals: 4797338
+Extra counts from summing over all roots without removal: 2038253

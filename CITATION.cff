@@ -4,7 +4,8 @@ type: software
 title: "A ratio limit for capped Collatz trees"
 authors:
   - name: "Terra Mathematica"
-version: "1.0.0"
+version: "1.1.0"
+repository-code: "https://github.com/terra-mathematica/collatz-ratio-limit"
 license: Apache-2.0
 keywords:
   - Collatz
